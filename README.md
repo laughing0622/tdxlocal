@@ -9,7 +9,7 @@
 <a href="LICENSE-core"><img alt="Core: proprietary" src="https://img.shields.io/badge/core-proprietary%20(free%20to%20use)-orange"></a>
 <img alt="Python" src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue">
 <img alt="Code style" src="https://img.shields.io/badge/code%20style-flake8%20(clean)-brightgreen">
-<a href="tests/"><img alt="tests" src="https://img.shields.io/badge/tests-562%20passed%20%2B%208%20skipped%20(TDX)%20%C2%B7%20474%20passed%20%2B%2096%20skipped%20(no%20TDX)-brightgreen"></a>
+<a href="tests/"><img alt="tests" src="https://img.shields.io/badge/tests-66%20passed%20%2B%2043%20skipped%20(public%20contract%20%2B%20golden%2C%20no%20TDX)-brightgreen"></a>
 </p>
 
 > **非官方声明**：本项目与通达信及其权利人无关联、未获官方认可。
@@ -82,7 +82,7 @@ r.names()                                     # 55,053 代码→名称全量
 | 基金净值 | ✅ | ❌ | ❌ | ExHq 场外 |
 | 筹码分布 | ✅ 自算 | ❌ | ❌ | |
 | tushare 形状门面 | ✅ | ❌ | ❌ | 换数据源零改码 |
-| 无通达信环境测试 | ✅ 474+ | — | — | 黄金样本可重放 |
+| 无通达信环境测试 | ✅ 公开侧 66+ | — | — | 黄金样本可重放 |
 | 安装体积 | wheel ~1MB | — | — | 零第三方核心依赖 |
 
 ## 质量证据（每个数字可溯源）
