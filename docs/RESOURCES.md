@@ -7,7 +7,7 @@
 
 ## 1. 数据资产（本机通达信安装目录）
 
-根：`D:\ProgramFiles\tdx`（**注意：不是 `D:\QMT`，那是券商 QMT 客户端，无 vipdoc**）
+根：`<TDX_HOME>`（通达信安装根，注意不是券商 QMT 客户端目录，那类目录无 vipdoc）
 
 ### 1.1 日线 `vipdoc\{sh,sz,bj}\lday`
 
@@ -127,24 +127,24 @@ mootdx 0.11.7   ← 框架层，用 tdxpy 内核 + 自己的补丁类
 
 | 组件 | 路径 | 版本 | 用途 |
 |---|---|---|---|
-| JDK（Temurin） | `D:\Tools\jdk21` | 21.0.12.1 LTS | Ghidra 必需（≥21） |
-| Ghidra | `D:\Tools\ghidra` | 12.1.4 PUBLIC | 反编译 / 反汇编引擎 |
+| JDK（Temurin） | `<工具目录>/jdk21` | 21.0.12.1 LTS | Ghidra 必需（≥21） |
+| Ghidra | `<工具目录>/ghidra` | 12.1.4 PUBLIC | 反编译 / 反汇编引擎 |
 | rea | `npx rea-agents@latest` | 6.7.0 | 逆向 MCP/CLI 编排层 |
 
 **用户级环境变量（已持久化）**：
 
 ```
-JAVA_HOME          = D:\Tools\jdk21
-GHIDRA_INSTALL_DIR = D:\Tools\ghidra
-PATH              += D:\Tools\jdk21\bin
+JAVA_HOME          = <工具目录>/jdk21
+GHIDRA_INSTALL_DIR = <工具目录>/ghidra
+PATH              += <工具目录>/jdk21\bin
 ```
 
 **新开 shell 若 `python`/`java` 找不到，先执行**：
 
 ```powershell
-$env:JAVA_HOME="D:\Tools\jdk21"
-$env:GHIDRA_INSTALL_DIR="D:\Tools\ghidra"
-$env:PATH="D:\Tools\jdk21\bin;" + $env:PATH
+$env:JAVA_HOME="<工具目录>/jdk21"
+$env:GHIDRA_INSTALL_DIR="<工具目录>/ghidra"
+$env:PATH="<工具目录>/jdk21\bin;" + $env:PATH
 ```
 
 **验证**：
@@ -159,10 +159,10 @@ npx rea-agents@latest doctor
 **实测可用**（2026-10-21）：
 
 ```powershell
-npx rea-agents@latest analyze "D:\ProgramFiles\tdx\TCalc.dll"
+npx rea-agents@latest analyze "<TDX_HOME>\TCalc.dll"
 #   → pe / x86 / sha256 13facaa5…02e7f5   ✅
 
-npx rea-agents@latest search-bytes "D:\ProgramFiles\tdx\TCalc.dll" 5349474e414c535f55534552
+npx rea-agents@latest search-bytes "<TDX_HOME>\TCalc.dll" 5349474e414c535f55534552
 #   → 命中 0x100f0aa8 (.rdata, file_offset 981672)  ✅
 ```
 

@@ -19,7 +19,8 @@
     python scripts/build_wheel_pyc.py            # 产出 dist/ wheel + sdist
     python scripts/build_wheel_pyc.py --check    # 只核验产物清单
 
-环境变量：``CORE_SRC_DIR``＝core 源码树根（默认指向维护者本机生产仓）。
+环境变量：``CORE_SRC_DIR``＝core 源码树根（必填，无默认值——本仓不含
+core 源码，也不携带任何机器路径）。
 """
 from __future__ import annotations
 
@@ -35,10 +36,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIST = ROOT / "dist"
-# core 源码不在本仓；从本地构建源目录取（不进 git；可用环境变量覆盖）。
-CORE_SRC_DIR = Path(os.environ.get(
-    "CORE_SRC_DIR", r"D:\MoneyProject\tdxlocal_core_src"))
+DIST = ROOT / "build_pyc" / "stage_dist"
+# core 源码不在本仓；从本地构建源取（必填环境变量，无机器路径默认值）：
+# CORE_SRC_DIR 指向【含 tdxlocal_core/ 目录的父目录】。
+CORE_SRC_DIR = Path(os.environ["CORE_SRC_DIR"])
 
 # ── wheel/sdist 各自的 pyproject（构建 stage 内生成，不进 git）──
 PYPROJECT_WHEEL = """\
@@ -91,7 +92,7 @@ def _stage(src_tree: Path, dst_tree: Path) -> None:
 def build_wheel(out_dir: Path) -> Path:
     assert CORE_SRC_DIR.is_dir(), (
         f"core 源码树不存在：{CORE_SRC_DIR}（设 CORE_SRC_DIR 环境变量指向生产仓）")
-    stage = out_dir.parent / "stage_wheel"
+    stage = ROOT / "build_pyc" / "stage_wheel"
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
@@ -100,12 +101,17 @@ def build_wheel(out_dir: Path) -> Path:
         if (ROOT / meta).is_file():
             shutil.copy2(ROOT / meta, stage / meta)
     # CORE 树：B4 剥 docstring → 编译 .pyc → 删源码（sourceless distribution）
+    # 编译前把 co_filename 归一为仓库相对路径（防 wheel 内 .pyc 泄漏机器路径）：
+    # subprocess 以 stage 为 cwd，对相对路径 core_dir 编译 → .pyc 记录相对名。
     core_dir = stage / "src" / "tdxlocal_core"
     core_dir.mkdir(parents=True)
     for py in sorted(CORE_SRC_DIR.glob("*.py")):
         strip_docstrings(py, core_dir / py.name)
-    n = compileall.compile_dir(str(core_dir), quiet=1, force=True)
-    assert n == 1, "core 编译失败"
+    rel = core_dir.relative_to(stage).as_posix()
+    r = subprocess.run(
+        [sys.executable, "-m", "compileall", "-q", "-f", rel],
+        cwd=str(stage), check=True, capture_output=True, text=True)
+    assert core_dir.joinpath("__pycache__").is_dir(), "core 编译失败"
     for p in core_dir.rglob("*.py"):
         p.unlink()
     pycache = core_dir / "__pycache__"
@@ -135,7 +141,7 @@ def build_wheel(out_dir: Path) -> Path:
 
 
 def build_sdist(out_dir: Path) -> Path:
-    stage = out_dir.parent / "stage_sdist"
+    stage = ROOT / "build_pyc" / "stage_sdist"
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)

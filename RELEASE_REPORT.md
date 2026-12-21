@@ -33,9 +33,14 @@
 ## 三、git 现状
 
 - 分支 main = 清洁历史（孤儿重建，旧含 core 源码的历史分支已删除）。
+- **旧对象清除**（2026-12-21 收尾）：reflog expire + gc --prune=now --aggressive 后，
+  旧提交 SHA `cat-file` 报 not found；fsck 无含源码的 unreachable 对象；
+  全量 blob 扫描无 core 实现体。**本仓从未推送过任何远端**（仅本地仓），
+  无远端泄漏面；若将来曾推远端必须全新远端重推。
 - 提交全部匿名身份 `tdxlocal <tdxlocal@users.noreply.github.com>`。
 - `git ls-files`：120 文件；core .py = 0；tn6 = 0；内部名 = 0；凭据样式 = 0。
-- 构建源：`D:\MoneyProject\tdxlocal_core_src`（31 py，git 外目录，不在任何提交）。
+- 构建源：本地构建源目录（git 外，不在任何提交；经 `CORE_SRC_DIR` 环境变量
+  指向，内含 31 py 的 core 源码树，目录名形如 `<构建根>/tdxlocal_core`）。
 
 ## 四、遗留（发布前人工拍板，不变项）
 
