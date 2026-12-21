@@ -4,7 +4,7 @@
 行情协议客户端 + tushare 兼容门面。离线零第三方依赖。
 
 <p>
-<a href="https://github.com/TODO-ACCOUNT/tdxlocal/actions"><img alt="CI" src="https://img.shields.io/badge/CI-github%20actions-blue"></a>
+<a href="https://github.com/laughing0622/tdxlocal/actions"><img alt="CI" src="https://img.shields.io/badge/CI-github%20actions-blue"></a>
 <a href="LICENSE"><img alt="License: MIT (SDK)" src="https://img.shields.io/badge/license-MIT%20(SDK)--blue"></a>
 <a href="LICENSE-core"><img alt="Core: proprietary" src="https://img.shields.io/badge/core-proprietary%20(free%20to%20use)-orange"></a>
 <img alt="Python" src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue">

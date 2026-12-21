@@ -45,7 +45,7 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/TODO-ACCOUNT/tdxlocal"  # 发布前替换为正式仓地址
+Homepage = "https://github.com/laughing0622/tdxlocal"
 
 [tool.setuptools]
 # 本仓只含 SDK 源码树。CORE（tdxlocal_core）不随本仓分发：正式发版 wheel 由

@@ -45,7 +45,7 @@
 ## 本地开发安装
 
 ```bash
-git clone https://github.com/TODO-ACCOUNT/tdxlocal.git
+git clone https://github.com/laughing0622/tdxlocal.git
 cd tdxlocal
 pip install -e .          # 源码检出 = SDK-only；CORE 缺失时接口调用给自解释报错
 pip install -e ".[all]"   # 带全部可选依赖
