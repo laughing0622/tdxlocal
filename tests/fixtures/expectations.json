@@ -1,0 +1,210 @@
+{
+  "_note": "纯合成字节，不含真实行情；由 tests/fixtures/make_fixtures.py 生成",
+  "generator": "tests/fixtures/make_fixtures.py",
+  "raw_formats": {
+    "day": "<IIIIIfII",
+    "min": "<HHfffffII"
+  },
+  "sha256": {
+    "mini_vipdoc/vipdoc/sh/lday/sh600000.day": "532e1984288b2cd50e1521190ddef372de496b69c000c0afb65001dbb62e745d",
+    "mini_vipdoc/vipdoc/sh/lday/sh113066.day": "29d681b2aad3892226996004561ac2d2baaf1e478b4505318047b8661b9708ac",
+    "mini_vipdoc/vipdoc/sh/lday/sh510300.day": "4206bd2a2e5f8d46869eef24f6bb1d8b2bca48b230c13a4afd3efc9688a36cdd",
+    "mini_vipdoc/vipdoc/bj/lday/bj430047.day": "009c87246263595ce8be7fd4c54c85dc40fbeb6d8f34179e9fd400d4a03fcc98",
+    "mini_vipdoc/vipdoc/sh/lday/sh000001.day": "69d1c8bff7d3ce2c073a748e4e81d5a6d40fa84bdbb8e1012f0183f604807889",
+    "mini_vipdoc/vipdoc/sz/lday/sz399001.day": "4170435e5117522b526936c0db6f7065bc980f1c42344ffe0538ff664b97e72c",
+    "mini_vipdoc/vipdoc/sh/lday/sh510050.day": "3d293bb08028300001d6aadf03fff7725aa3c486500eb6278ef990fab61c8105",
+    "mini_vipdoc/vipdoc/sh/minline/sh600000.lc1": "01c46de32e3de6d57407ea5ae166d39dbb56d2db0939493535838e1c4c462c6a",
+    "corrupt/sh600001_tail3.day": "37dc5b4b29ed4bd7980b4e1020af0dcf321dabc839f96363599fc66bf0088d31"
+  },
+  "expectations": {
+    "sh600000": {
+      "market": "sh",
+      "asset_class": "stock",
+      "price_divisor": 100,
+      "volume_scale": 1,
+      "records": [
+        {
+          "date": 20260105,
+          "open": 10.0,
+          "high": 10.5,
+          "low": 9.9,
+          "close": 10.2,
+          "amount": 102000000.0,
+          "volume": 10000000,
+          "implied_unit_factor": 1.0
+        },
+        {
+          "date": 20260106,
+          "open": 10.2,
+          "high": 10.6,
+          "low": 10.1,
+          "close": 10.5,
+          "amount": 105000000.0,
+          "volume": 100000,
+          "implied_unit_factor": 100.0
+        },
+        {
+          "date": 20260107,
+          "open": 10.5,
+          "high": 10.7,
+          "low": 10.4,
+          "close": 10.6,
+          "amount": 159000000.0,
+          "volume": 15000000,
+          "implied_unit_factor": 1.0
+        }
+      ],
+      "implied_unit_factors": [
+        [
+          20260105,
+          1.0
+        ],
+        [
+          20260106,
+          100.0
+        ],
+        [
+          20260107,
+          1.0
+        ]
+      ]
+    },
+    "sh113066": {
+      "market": "sh",
+      "asset_class": "cb",
+      "price_divisor": 10000,
+      "volume_scale": 10,
+      "records": [
+        {
+          "date": 20260105,
+          "open": 120.0,
+          "high": 121.0,
+          "low": 119.5,
+          "close": 120.5,
+          "amount": 1205000.0,
+          "volume": 10000,
+          "implied_unit_factor": 10.0
+        },
+        {
+          "date": 20260106,
+          "open": 120.5,
+          "high": 121.5,
+          "low": 120.0,
+          "close": 121.0,
+          "amount": 605000.0,
+          "volume": 5000,
+          "implied_unit_factor": 10.0
+        }
+      ],
+      "implied_unit_factors": []
+    },
+    "sh510300": {
+      "market": "sh",
+      "asset_class": "etf",
+      "price_divisor": 1000,
+      "volume_scale": 1,
+      "records": [
+        {
+          "date": 20260105,
+          "open": 4.0,
+          "high": 4.05,
+          "low": 3.99,
+          "close": 4.02,
+          "amount": 4020000.0,
+          "volume": 1000000,
+          "implied_unit_factor": 1.0
+        }
+      ],
+      "implied_unit_factors": []
+    },
+    "bj430047": {
+      "market": "bj",
+      "asset_class": "stock",
+      "price_divisor": 100,
+      "volume_scale": 1,
+      "records": [
+        {
+          "date": 20260105,
+          "open": 20.0,
+          "high": 20.2,
+          "low": 19.8,
+          "close": 20.1,
+          "amount": 2010000.0,
+          "volume": 1000000,
+          "implied_unit_factor": 1.0
+        }
+      ],
+      "implied_unit_factors": []
+    },
+    "minute_sh600000": {
+      "decode": [
+        [
+          2026,
+          1,
+          5
+        ],
+        [
+          2026,
+          1,
+          5
+        ]
+      ],
+      "times": [
+        [
+          9,
+          30
+        ],
+        [
+          9,
+          31
+        ]
+      ],
+      "prices_are_real": true
+    },
+    "corrupt_sh600001_tail3": {
+      "complete_records": 1,
+      "tail_bytes": 3,
+      "strict_raises": "TdxFormatError"
+    },
+    "sh000001": {
+      "market": "sh",
+      "asset_class": "index",
+      "price_divisor": 100,
+      "volume_scale": null,
+      "trade_dates": [
+        20260105,
+        20260106,
+        20260107
+      ],
+      "close": [
+        3640.0,
+        3650.0,
+        3670.0
+      ],
+      "amount_is_trusted": true
+    },
+    "sz399001": {
+      "market": "sz",
+      "asset_class": "index",
+      "price_divisor": 100,
+      "volume_scale": null,
+      "trade_dates": [
+        20260105
+      ],
+      "close": [
+        11100.0
+      ],
+      "amount_is_trusted": false
+    },
+    "sh510050_overflow": {
+      "market": "sh",
+      "asset_class": "etf",
+      "price_divisor": 1000,
+      "volume_scale": 1,
+      "raw_volume": 77379370,
+      "reserved_low_byte": 85,
+      "restored_volume": 7737937085,
+      "note": "不还原会低估 100 倍（I-14）"
+    }
+  }
+}

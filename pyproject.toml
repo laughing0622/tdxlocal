@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tdxlocal"
+version = "0.2.0"
+description = "通达信本地数据解析：日线/财务148字段/除权/行业/板块/名称/tushare兼容出口"
+readme = "README.md"
+requires-python = ">=3.9"
+# 双许可：SDK 树（src/tdxlocal）MIT；CORE 树（src/tdxlocal_core）专有条款
+# 见 LICENSE（MIT）与 LICENSE-core（免费使用 / 禁止再分发 / 禁止爬取滥用）。
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+# 核心（dependencies = []）零第三方依赖——这不是宣称而是被断言的：
+# tests/test_packaging.py 用 `python -S`（屏蔽 site-packages）冷导入全部
+# SDK 模块，失败即红。以下 extra 与各模块的顶层第三方 import 一一对应；
+# 新增第三方 import 必须同步在此登记，否则该测试报错。
+df = ["pandas>=1.5", "numpy>=1.24"]           # panel / market_price / gbbq_cache / *.to_df
+net = ["requests>=2.28"]                       # 在线行情 7709/7727、港股兜底
+jsl = ["requests>=2.28", "PyYAML>=6.0"]        # 集思录登录态条款（日更快照/单券查询）
+pytdx = ["pytdx>=1.72"]                        # gbbq 解密上游对拍（测试用，运行时不依赖）
+tushare = ["tushare>=1.4", "pandas>=1.5"]      # Q6 权威对拍
+all = [
+    "pandas>=1.5",
+    "numpy>=1.24",
+    "requests>=2.28",
+    "PyYAML>=6.0",
+    "pytdx>=1.72",
+    "tushare>=1.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/TODO-ACCOUNT/tdxlocal"  # 发布前替换为正式仓地址
+
+[tool.setuptools]
+# 双源码树：SDK（tdxlocal，源码分发）+ CORE（tdxlocal_core，发布 wheel 内
+# 仅编译产物 .pyc——由 scripts/build_wheel_pyc.py 构建，sdist 只含 SDK）。
+packages = ["tdxlocal", "tdxlocal_core"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+tdxlocal_core = ["*.pyc", "data/*.json"]

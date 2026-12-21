@@ -1,0 +1,59 @@
+# 复制到仓库根 `<repo>/.github/workflows/tdxlocal.yml` 后生效（本文件是模板，不自动部署）。
+#
+# 两种跑法，缺一不可：
+#   1) 有通达信：只在自建 runner 上跑（需预置 vipdoc），跑全量真实数据用例；
+#   2) 无通达信：GitHub 托管 runner 上跑，用 TDXLOCAL_FORCE_NO_VIPDOC=1
+#      把"陌生人的机器"变成常态回归（这是本项目最容易被忽略的一档）。
+
+name: tdxlocal
+
+on:
+  push:
+    paths: ["src/**", "tests/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["src/**", "tests/**"]
+  workflow_dispatch:
+
+defaults:
+  run:
+
+jobs:
+  # ── 1. 无通达信环境（托管 runner；必须绿）─────────────────────
+  no-tdx:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.11", "3.13"]
+    env:
+      PYTHONPATH: src
+      TDXLOCAL_FORCE_NO_VIPDOC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (core only, no extras)
+        run: pip install -e .
+      - name: Assert core imports without site-packages
+        run: python -S -c "import sys; sys.path.insert(0,'src'); import tdxlocal.pro; print('core import OK')"
+      - name: Run suite (synthetic fixtures only)
+        run: python -m pytest tests -q --no-header
+
+  # ── 2. 有通达信环境（自建 runner，需预置 vipdoc）─────────────
+  with-tdx:
+    runs-on: [self-hosted, windows, tdx]
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run full suite on real vipdoc
+        run: python -m pytest tests -q --no-header
+      - name: Guard against silent drift in block coverage
+        run: >
+          python -c "import sys; sys.path.insert(0,'src');
+          from tdxlocal import blocks; from pathlib import Path;
+          bs = blocks.read_blocks(Path(r'D:/ProgramFiles/tdx/T0002/hq_cache/block_gn.dat'));
+          capped = [b.name for b in bs if len(b.codes) >= 400];
+          print('capped blocks:', len(capped)); assert len(capped) < 40"

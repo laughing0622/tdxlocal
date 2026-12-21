@@ -1,0 +1,1233 @@
+{
+  "source": "gpcw*.dat × tushare 全字段交叉验证（一对一贪心 + 反查中位差）",
+  "cases": [
+    "000001@20260630",
+    "600000@20260630",
+    "600519@20260630",
+    "002264@20260630",
+    "000001@20251231",
+    "600519@20251231"
+  ],
+  "criteria": "≥2/6 样本匹配到同一字段，且全部样本中位相对差 <0.2%",
+  "tiers": {
+    "A": "votes>=5 且 中位差==0",
+    "B": "votes>=3",
+    "C": "votes==2（需复核）"
+  },
+  "confirmed": {
+    "0": {
+      "field": "fina_indicator.dt_eps",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "1": {
+      "field": "fina_indicator.eps",
+      "votes": 3,
+      "median_rel": 0.00030461,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "2": {
+      "field": "fina_indicator.undist_profit_ps",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "3": {
+      "field": "fina_indicator.bps",
+      "votes": 6,
+      "median_rel": 9.461e-05,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "4": {
+      "field": "fina_indicator.capital_rese_ps",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "7": {
+      "field": "balancesheet.money_cap",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "8": {
+      "field": "balancesheet.trad_asset",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "10": {
+      "field": "balancesheet.accounts_receiv",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "11": {
+      "field": "balancesheet.prepayment",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "12": {
+      "field": "balancesheet.oth_rcv_total",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "16": {
+      "field": "balancesheet.inventories",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "18": {
+      "field": "balancesheet.nca_within_1y",
+      "votes": 2,
+      "median_rel": 3e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "19": {
+      "field": "balancesheet.oth_cur_assets",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "20": {
+      "field": "balancesheet.total_cur_assets",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "24": {
+      "field": "balancesheet.lt_eqt_invest",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "25": {
+      "field": "balancesheet.invest_real_estate",
+      "votes": 4,
+      "median_rel": 2e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "26": {
+      "field": "balancesheet.fix_assets",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "27": {
+      "field": "balancesheet.cip",
+      "votes": 2,
+      "median_rel": 2e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "32": {
+      "field": "balancesheet.intan_assets",
+      "votes": 6,
+      "median_rel": 1e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "33": {
+      "field": "balancesheet.r_and_d",
+      "votes": 2,
+      "median_rel": 3e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "34": {
+      "field": "balancesheet.goodwill",
+      "votes": 4,
+      "median_rel": 1e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "35": {
+      "field": "balancesheet.lt_amor_exp",
+      "votes": 3,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "36": {
+      "field": "balancesheet.defer_tax_assets",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "37": {
+      "field": "balancesheet.oth_nca",
+      "votes": 2,
+      "median_rel": 3e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "38": {
+      "field": "balancesheet.total_nca",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "39": {
+      "field": "balancesheet.total_assets",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "41": {
+      "field": "balancesheet.trading_fl",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "43": {
+      "field": "balancesheet.accounts_pay",
+      "votes": 2,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "C"
+    },
+    "45": {
+      "field": "balancesheet.payroll_payable",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "46": {
+      "field": "balancesheet.taxes_payable",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "49": {
+      "field": "balancesheet.oth_pay_total",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "51": {
+      "field": "balancesheet.non_cur_liab_due_1y",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "52": {
+      "field": "balancesheet.oth_cur_liab",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "53": {
+      "field": "balancesheet.total_cur_liab",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "55": {
+      "field": "balancesheet.bond_payable",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "58": {
+      "field": "balancesheet.estimated_liab",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "59": {
+      "field": "balancesheet.defer_tax_liab",
+      "votes": 3,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "61": {
+      "field": "balancesheet.total_ncl",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "62": {
+      "field": "balancesheet.total_liab",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "63": {
+      "field": "balancesheet.total_share",
+      "votes": 5,
+      "median_rel": 1e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "64": {
+      "field": "balancesheet.cap_rese",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "65": {
+      "field": "balancesheet.surplus_rese",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "66": {
+      "field": "balancesheet.treasury_share",
+      "votes": 2,
+      "median_rel": 1e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "67": {
+      "field": "balancesheet.undistr_porfit",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "68": {
+      "field": "balancesheet.minority_int",
+      "votes": 4,
+      "median_rel": 4e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "71": {
+      "field": "balancesheet.total_hldr_eqy_inc_min_int",
+      "votes": 4,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "72": {
+      "field": "balancesheet.total_liab_hldr_eqy",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "73": {
+      "field": "income.revenue",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "74": {
+      "field": "income.oper_cost",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "75": {
+      "field": "income.biz_tax_surchg",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "76": {
+      "field": "income.sell_exp",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "77": {
+      "field": "income.admin_exp",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "79": {
+      "field": "income.fin_exp",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "80": {
+      "field": "cashflow.oth_loss_asset",
+      "votes": 2,
+      "median_rel": 0.0,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "81": {
+      "field": "income.fv_value_chg_gain",
+      "votes": 5,
+      "median_rel": 2e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "82": {
+      "field": "income.invest_income",
+      "votes": 5,
+      "median_rel": 3e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "83": {
+      "field": "income.ass_invest_income",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "84": {
+      "field": "income.n_oth_b_income",
+      "votes": 3,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "85": {
+      "field": "income.operate_profit",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "87": {
+      "field": "income.non_oper_income",
+      "votes": 6,
+      "median_rel": 0.0,
+      "n_samples": 6,
+      "tier": "A"
+    },
+    "88": {
+      "field": "income.non_oper_exp",
+      "votes": 6,
+      "median_rel": 0.0,
+      "n_samples": 6,
+      "tier": "A"
+    },
+    "91": {
+      "field": "income.total_profit",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "92": {
+      "field": "income.income_tax",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "94": {
+      "field": "income.n_income",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B",
+      "manual_fix": true
+    },
+    "95": {
+      "field": "income.n_income_attr_p",
+      "votes": 4,
+      "median_rel": 0.0,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "96": {
+      "field": "income.minority_gain",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "97": {
+      "field": "cashflow.c_fr_sale_sg",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "99": {
+      "field": "cashflow.c_fr_oth_operate_a",
+      "votes": 4,
+      "median_rel": 5e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "100": {
+      "field": "cashflow.c_inf_fr_operate_a",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "101": {
+      "field": "cashflow.c_paid_goods_s",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "102": {
+      "field": "cashflow.c_paid_to_for_empl",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "103": {
+      "field": "cashflow.c_paid_for_taxes",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "105": {
+      "field": "cashflow.st_cash_out_act",
+      "votes": 6,
+      "median_rel": 5e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "106": {
+      "field": "cashflow.n_cashflow_act",
+      "votes": 6,
+      "median_rel": 1e-08,
+      "n_samples": 6,
+      "tier": "B",
+      "manual_fix": true
+    },
+    "107": {
+      "field": "cashflow.c_disp_withdrwl_invest",
+      "votes": 5,
+      "median_rel": 2e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "108": {
+      "field": "cashflow.c_recp_return_invest",
+      "votes": 5,
+      "median_rel": 0.0,
+      "n_samples": 5,
+      "tier": "A"
+    },
+    "109": {
+      "field": "cashflow.n_recp_disp_fiolta",
+      "votes": 4,
+      "median_rel": 0.0,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "111": {
+      "field": "cashflow.oth_recp_ral_inv_act",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "112": {
+      "field": "cashflow.stot_inflows_inv_act",
+      "votes": 5,
+      "median_rel": 3e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "113": {
+      "field": "cashflow.c_pay_acq_const_fiolta",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "114": {
+      "field": "cashflow.c_paid_invest",
+      "votes": 5,
+      "median_rel": 3e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "116": {
+      "field": "cashflow.oth_pay_ral_inv_act",
+      "votes": 2,
+      "median_rel": 3e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "117": {
+      "field": "cashflow.stot_out_inv_act",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "118": {
+      "field": "cashflow.n_cashflow_inv_act",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "122": {
+      "field": "cashflow.stot_cash_in_fnc_act",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "123": {
+      "field": "cashflow.c_prepay_amt_borr",
+      "votes": 2,
+      "median_rel": 3e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "124": {
+      "field": "cashflow.c_pay_dist_dpcp_int_exp",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "125": {
+      "field": "cashflow.oth_cashpay_ral_fnc_act",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "126": {
+      "field": "cashflow.stot_cashout_fnc_act",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "127": {
+      "field": "cashflow.n_cash_flows_fnc_act",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "128": {
+      "field": "cashflow.eff_fx_flu_cash",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "130": {
+      "field": "cashflow.n_incr_cash_cash_equ",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B",
+      "manual_fix": true
+    },
+    "131": {
+      "field": "cashflow.c_cash_equ_beg_period",
+      "votes": 4,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "132": {
+      "field": "cashflow.c_cash_equ_end_period",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "133": {
+      "field": "income.continued_net_profit",
+      "votes": 4,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "135": {
+      "field": "cashflow.depr_fa_coga_dpba",
+      "votes": 4,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "136": {
+      "field": "cashflow.amort_intang_assets",
+      "votes": 5,
+      "median_rel": 0.0,
+      "n_samples": 5,
+      "tier": "A"
+    },
+    "137": {
+      "field": "cashflow.lt_amort_deferred_exp",
+      "votes": 5,
+      "median_rel": 1e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "138": {
+      "field": "cashflow.loss_disp_fiolta",
+      "votes": 5,
+      "median_rel": 0.0,
+      "n_samples": 5,
+      "tier": "A"
+    },
+    "139": {
+      "field": "cashflow.loss_scr_fa",
+      "votes": 2,
+      "median_rel": 1e-08,
+      "n_samples": 2,
+      "tier": "C"
+    },
+    "140": {
+      "field": "cashflow.loss_fv_chg",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "141": {
+      "field": "cashflow.finan_exp",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "142": {
+      "field": "cashflow.invest_loss",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "143": {
+      "field": "cashflow.decr_def_inc_tax_assets",
+      "votes": 6,
+      "median_rel": 5e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "144": {
+      "field": "cashflow.incr_def_inc_tax_liab",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "145": {
+      "field": "cashflow.decr_inventories",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "146": {
+      "field": "cashflow.decr_oper_payable",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "147": {
+      "field": "cashflow.incr_oper_payable",
+      "votes": 6,
+      "median_rel": 1e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "153": {
+      "field": "cashflow.end_bal_cash",
+      "votes": 6,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "154": {
+      "field": "cashflow.beg_bal_cash",
+      "votes": 4,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "155": {
+      "field": "cashflow.end_bal_cash_equ",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "156": {
+      "field": "cashflow.beg_bal_cash_equ",
+      "votes": 4,
+      "median_rel": 4e-08,
+      "n_samples": 4,
+      "tier": "B"
+    },
+    "158": {
+      "field": "fina_indicator.current_ratio",
+      "votes": 3,
+      "median_rel": 8.328e-05,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "159": {
+      "field": "fina_indicator.quick_ratio",
+      "votes": 3,
+      "median_rel": 5.192e-05,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "162": {
+      "field": "fina_indicator.longdeb_to_debt",
+      "votes": 2,
+      "median_rel": 0.00094074,
+      "n_samples": 3,
+      "tier": "C"
+    },
+    "163": {
+      "field": "fina_indicator.currentdebt_to_debt",
+      "votes": 3,
+      "median_rel": 4.97e-06,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "166": {
+      "field": "fina_indicator.assets_to_eqt",
+      "votes": 6,
+      "median_rel": 0.00076325,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "171": {
+      "field": "fina_indicator.ar_turn",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "177": {
+      "field": "fina_indicator.turn_days",
+      "votes": 2,
+      "median_rel": 0.00016615,
+      "n_samples": 3,
+      "tier": "C"
+    },
+    "183": {
+      "field": "fina_indicator.netprofit_yoy",
+      "votes": 6,
+      "median_rel": 0.00061535,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "184": {
+      "field": "fina_indicator.eqt_yoy",
+      "votes": 5,
+      "median_rel": 0.00011094,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "186": {
+      "field": "fina_indicator.assets_yoy",
+      "votes": 6,
+      "median_rel": 0.00012229,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "188": {
+      "field": "fina_indicator.op_yoy",
+      "votes": 5,
+      "median_rel": 0.00074629,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "190": {
+      "field": "fina_indicator.dt_netprofit_yoy",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "193": {
+      "field": "fina_indicator.op_of_gr",
+      "votes": 4,
+      "median_rel": 0.00055672,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "195": {
+      "field": "fina_indicator.cogs_of_sales",
+      "votes": 3,
+      "median_rel": 1.912e-05,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "198": {
+      "field": "fina_indicator.netprofit_margin",
+      "votes": 4,
+      "median_rel": 7.63e-05,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "199": {
+      "field": "fina_indicator.roa_dp",
+      "votes": 4,
+      "median_rel": 0.00013719,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "201": {
+      "field": "fina_indicator.grossprofit_margin",
+      "votes": 3,
+      "median_rel": 5.357e-05,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "205": {
+      "field": "fina_indicator.profit_dedt",
+      "votes": 5,
+      "median_rel": 1e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "206": {
+      "field": "fina_indicator.ebit",
+      "votes": 3,
+      "median_rel": 4e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "209": {
+      "field": "fina_indicator.debt_to_assets",
+      "votes": 6,
+      "median_rel": 3.634e-05,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "210": {
+      "field": "fina_indicator.ca_to_assets",
+      "votes": 3,
+      "median_rel": 3.24e-06,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "218": {
+      "field": "fina_indicator.ocfps",
+      "votes": 3,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "224": {
+      "field": "fina_indicator.cfps",
+      "votes": 6,
+      "median_rel": 4e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "267": {
+      "field": "balancesheet.ordin_risk_reser",
+      "votes": 5,
+      "median_rel": 2e-08,
+      "n_samples": 5,
+      "tier": "B"
+    },
+    "268": {
+      "field": "income.oth_compr_income",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "269": {
+      "field": "income.t_compr_income",
+      "votes": 4,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "270": {
+      "field": "balancesheet.total_hldr_eqy_exc_min_int",
+      "votes": 4,
+      "median_rel": 3e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "280": {
+      "field": "fina_indicator.roe_waa",
+      "votes": 5,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "294": {
+      "field": "balancesheet.acct_payable",
+      "votes": 2,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "C"
+    },
+    "295": {
+      "field": "balancesheet.accounts_receiv_bill",
+      "votes": 3,
+      "median_rel": 1e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "297": {
+      "field": "balancesheet.oth_comp_income",
+      "votes": 6,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    },
+    "298": {
+      "field": "balancesheet.oth_eqt_tools",
+      "votes": 3,
+      "median_rel": 0.0,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "303": {
+      "field": "income.rd_exp",
+      "votes": 3,
+      "median_rel": 3e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "304": {
+      "field": "income.fin_exp_int_exp",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "305": {
+      "field": "income.fin_exp_int_inc",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 3,
+      "tier": "B"
+    },
+    "500": {
+      "field": "income.basic_eps",
+      "votes": 3,
+      "median_rel": 2e-08,
+      "n_samples": 6,
+      "tier": "B"
+    }
+  },
+  "count": 148,
+  "tier_counts": {
+    "B": 133,
+    "C": 13,
+    "A": 5
+  },
+  "dropped_duplicates": [
+    {
+      "field": "fina_indicator.ocfps",
+      "slot": 6,
+      "kept": 218
+    }
+  ],
+  "range_warnings": [],
+  "kind_map": {
+    "0": "per_share",
+    "1": "unknown",
+    "2": "per_share",
+    "3": "per_share",
+    "4": "per_share",
+    "7": "unknown",
+    "8": "amount",
+    "10": "unknown",
+    "11": "unknown",
+    "12": "amount",
+    "16": "amount",
+    "18": "unknown",
+    "19": "amount",
+    "20": "amount",
+    "24": "amount",
+    "25": "amount",
+    "26": "amount",
+    "27": "unknown",
+    "32": "amount",
+    "33": "unknown",
+    "34": "amount",
+    "35": "amount",
+    "36": "unknown",
+    "37": "amount",
+    "38": "amount",
+    "39": "amount",
+    "41": "unknown",
+    "43": "unknown",
+    "45": "amount",
+    "46": "amount",
+    "49": "amount",
+    "51": "unknown",
+    "52": "amount",
+    "53": "amount",
+    "55": "unknown",
+    "58": "amount",
+    "59": "unknown",
+    "61": "amount",
+    "62": "amount",
+    "63": "amount",
+    "64": "amount",
+    "65": "amount",
+    "66": "unknown",
+    "67": "amount",
+    "68": "amount",
+    "71": "amount",
+    "72": "amount",
+    "73": "amount",
+    "74": "amount",
+    "75": "unknown",
+    "76": "amount",
+    "77": "amount",
+    "79": "amount",
+    "80": "amount",
+    "81": "unknown",
+    "82": "amount",
+    "83": "unknown",
+    "84": "amount",
+    "85": "amount",
+    "87": "amount",
+    "88": "amount",
+    "91": "amount",
+    "92": "amount",
+    "94": "amount",
+    "95": "amount",
+    "96": "amount",
+    "97": "amount",
+    "99": "amount",
+    "100": "amount",
+    "101": "amount",
+    "102": "amount",
+    "103": "amount",
+    "105": "amount",
+    "106": "amount",
+    "107": "amount",
+    "108": "amount",
+    "109": "amount",
+    "111": "amount",
+    "112": "amount",
+    "113": "amount",
+    "114": "amount",
+    "116": "amount",
+    "117": "amount",
+    "118": "amount",
+    "122": "amount",
+    "123": "amount",
+    "124": "amount",
+    "125": "amount",
+    "126": "amount",
+    "127": "amount",
+    "128": "unknown",
+    "130": "amount",
+    "131": "amount",
+    "132": "amount",
+    "133": "unknown",
+    "135": "amount",
+    "136": "amount",
+    "137": "amount",
+    "138": "unknown",
+    "139": "unknown",
+    "140": "unknown",
+    "141": "amount",
+    "142": "amount",
+    "143": "amount",
+    "144": "amount",
+    "145": "amount",
+    "146": "amount",
+    "147": "amount",
+    "149": "amount",
+    "153": "amount",
+    "154": "amount",
+    "155": "amount",
+    "156": "amount",
+    "157": "amount",
+    "158": "ratio",
+    "159": "ratio",
+    "162": "unknown",
+    "163": "unknown",
+    "166": "ratio",
+    "171": "ratio",
+    "177": "ratio",
+    "183": "ratio",
+    "184": "ratio",
+    "186": "ratio",
+    "188": "ratio",
+    "190": "ratio",
+    "193": "unknown",
+    "195": "unknown",
+    "198": "ratio",
+    "199": "unknown",
+    "201": "ratio",
+    "205": "amount",
+    "206": "unknown",
+    "209": "ratio",
+    "210": "ratio",
+    "218": "per_share",
+    "224": "per_share",
+    "267": "unknown",
+    "268": "amount",
+    "269": "unknown",
+    "270": "amount",
+    "280": "unknown",
+    "294": "unknown",
+    "295": "unknown",
+    "297": "amount",
+    "298": "amount",
+    "301": "amount",
+    "303": "amount",
+    "304": "amount",
+    "305": "amount",
+    "500": "per_share"
+  },
+  "ambiguous_slots": {
+    "149": "cashflow.n_cashflow_act",
+    "157": "cashflow.n_incr_cash_cash_equ",
+    "301": "income.n_income"
+  },
+  "constant_slots_sample": [
+    324
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "source": "base.dbf × gpcw20260630 数值对拍",
+  "unit": "金额字段单位为**千元**（×1000 得元）；TZMGJZ 为元/股",
+  "note": "仅收「≥3 只样本且 0 反例」的映射；拼音缩写与语义不符者已按实测覆盖",
+  "confirmed": {
+    "ZGG": {
+      "field": "fina_indicator.dt_eps",
+      "gpcw_slot": 0,
+      "n_ok": 7
+    },
+    "ZZC": {
+      "field": "balancesheet.total_assets",
+      "gpcw_slot": 39,
+      "n_ok": 7
+    },
+    "LDZC": {
+      "field": "balancesheet.total_cur_assets",
+      "gpcw_slot": 20,
+      "n_ok": 4
+    },
+    "GDZC": {
+      "field": "balancesheet.fix_assets",
+      "gpcw_slot": 26,
+      "n_ok": 7
+    },
+    "WXZC": {
+      "field": "balancesheet.intan_assets",
+      "gpcw_slot": 32,
+      "n_ok": 7
+    },
+    "LDFZ": {
+      "field": "balancesheet.total_cur_liab",
+      "gpcw_slot": 53,
+      "n_ok": 4
+    },
+    "CQFZ": {
+      "field": "balancesheet.minority_int",
+      "gpcw_slot": 68,
+      "n_ok": 6
+    },
+    "ZBGJJ": {
+      "field": "balancesheet.cap_rese",
+      "gpcw_slot": 64,
+      "n_ok": 7
+    },
+    "JZC": {
+      "field": "balancesheet.total_hldr_eqy_exc_min_int",
+      "gpcw_slot": 270,
+      "n_ok": 7
+    },
+    "ZYSY": {
+      "field": "income.revenue",
+      "gpcw_slot": 73,
+      "n_ok": 7
+    },
+    "ZYLY": {
+      "field": "income.oper_cost",
+      "gpcw_slot": 74,
+      "n_ok": 7
+    },
+    "QTLY": {
+      "field": "balancesheet.accounts_receiv",
+      "gpcw_slot": 10,
+      "n_ok": 4
+    },
+    "YYLY": {
+      "field": "income.operate_profit",
+      "gpcw_slot": 85,
+      "n_ok": 7
+    },
+    "TZSY": {
+      "field": "income.invest_income",
+      "gpcw_slot": 82,
+      "n_ok": 6
+    },
+    "BTSY": {
+      "field": "cashflow.n_cashflow_act",
+      "gpcw_slot": 106,
+      "n_ok": 7
+    },
+    "SNSYTZ": {
+      "field": "balancesheet.inventories",
+      "gpcw_slot": 16,
+      "n_ok": 4
+    },
+    "LYZE": {
+      "field": "income.total_profit",
+      "gpcw_slot": 91,
+      "n_ok": 7
+    },
+    "SHLY": {
+      "field": "income.n_income",
+      "gpcw_slot": 94,
+      "n_ok": 7
+    },
+    "JLY": {
+      "field": "income.n_income_attr_p",
+      "gpcw_slot": 95,
+      "n_ok": 7
+    },
+    "WFPLY": {
+      "field": "balancesheet.undistr_porfit",
+      "gpcw_slot": 67,
+      "n_ok": 7
+    },
+    "TZMGJZ": {
+      "field": "fina_indicator.bps",
+      "gpcw_slot": 3,
+      "n_ok": 7
+    },
+    "LTAG": {
+      "field": "float_a",
+      "gpcw_slot": null,
+      "n_ok": 5,
+      "note": "流通A股(万股)；换手率闭环=TDX vol/(LTAG×1e4)×100==tushare turnover_rate，600000 五日 4 位小数精确（2026-10-22）"
+    },
+    "ZGB": {
+      "field": "total_share",
+      "gpcw_slot": null,
+      "n_ok": 5,
+      "note": "总股本(万股)；==tushare daily_basic.total_share（浦发全流通等值）"
+    }
+  },
+  "confirmed_count_note": "23 字段（LTAG/ZGB 于 2026-10-22 换手闭环补充定名）"
+}

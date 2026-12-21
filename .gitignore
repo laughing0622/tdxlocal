@@ -1,0 +1,32 @@
+# tdxlocal release repo — ignore rules
+#
+# 发布形态：本仓只含 SDK 源码（src/tdxlocal）。CORE 实现源码（tdxlocal_core）
+# 留在生产仓，不进本仓——wheel 构建时由构建脚本从生产仓 stage 编译。
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+reports/
+tmp/
+# 根级运行时数据缓存不入库；包内静态映射表资产显式放行
+/data/
+!src/tdxlocal_core/data/
+!src/tdxlocal_core/data/*.json
+*.tn6
+docs_private/
+# local environment dumps
+.env
+*.log
+
+# build staging + internal research
+stage_sdist/
+stage_wheel/
+research/
+
+# CORE 实现源码不进本仓（构建源在维护者本地 tdxlocal_core_src，见 scripts/build_wheel_pyc.py）
+src/tdxlocal_core/*.py
