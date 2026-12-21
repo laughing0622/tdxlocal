@@ -1,63 +1,45 @@
-# tdxlocal 发布交付报告（2026-12-21）
+# tdxlocal 发布交付报告（2026-12-21，修后发布版 v2）
 
-## S1 组装
+> 本版对应两份检视报告（research/2026-12-21_独立检视报告.md、
+> 2026-12-21_对抗检视报告.md）判定「修后发布」后的修复闭环。
+> 仓库现为**单提交清洁历史**（6c2ee07 后续修复提交），main 分支。
 
-- 全新仓 `D:\MoneyProject\tdxlocal_release\`，git init（main 分支），5 个提交。
-- 匿名身份：`tdxlocal <tdxlocal@users.noreply.github.com>`（仅仓级 git config）。
-- 排除项核验：`git ls-files` 无 vendor/、docs_private/、reports/、tmp/、data/（除包内映射表）、`通达信公式.tn6`、scripts/diag_*、真实凭据。
-- 追踪面 148 文件：tests 44、docs 33、src/tdxlocal_core 31、src/tdxlocal 13、fixtures 8、examples 3、scripts 2（build 脚本 + cb_conditions）、其余元文件。
+## 一、修复对照表（检视问题 → 修复动作 → 验证结果）
 
-## S2 卫生整改（5 硬阻断 + 22 建议级全清）
+| # | 检视问题 | 修复动作 | 验证结果 |
+|---|---|---|---|
+| **M1** | `tdx_local_data` 内部名残留 7 行（ci/github-actions-test.yml:12,14,19、DATA_QUALITY.md:264、ISSUES.md:255、REQUIREMENTS.md:3、pro.py:60） | 逐处改写：CI paths 改 `src/**`、报告落点改 `<数据仓>`、`git ls-files src`、删项目代号行、pro.py 文档串改 `<repo>/data/` | 全仓扫描 `tdx_local_data` = **0 命中**（git ls-files 全量 grep） |
+| **M1b** | 被剔除文档死链（UNIFIED_API:4→INTEGRATION、EXTERN_API:222,231→INSIGHTS、CHANGELOG:50→OPENSOURCE_SCOPE、CHANGELOG:54 工单号、ISSUES:5→OPENSOURCE_AUDIT） | 全部改自足表述或指向存档说明 | `INSIGHTS.md\|INTEGRATION.md\|OPENSOURCE_SCOPE\|OPENSOURCE_AUDIT\|TASKS.md` 扫描 = **0 命中** |
+| **M2** | README「解密 2 秒」虚标（F-011 实载 6.8s）；「41 条实测发现」虚标（实为 11 条，41 是服务器台数） | 改「6.8 秒（上游 30.8 秒，4.5×）」；改「11 条实测发现；41 是协议服务器实测台数」 | README 与 FINDINGS 逐字对齐；`2 秒\|41 条` 扫描 0 命中 |
+| **B1** | 555 vs 552 测试数矛盾；README「逐行单位切换」与 F-009（溢出压缩真因）口径冲突 | 统一为最终实测 **555/15（有通达信）+ 469/101（无通达信）**（修复后复验值）；故事段改「×100 溢出压缩（F-009）静默低估 100 倍、逐行识别反解还原」 | README 徽章/证据表/FAQ 三处一致 |
+| **M3** | **B0 发布阻断**：git 追踪面含 31 个 core 源码 .py，clone 即得全量源码，与「GitHub 只发 SDK」承诺矛盾 | **孤儿分支重建历史**：`git checkout --orphan` → 单提交清洁历史（旧 main 已删）；工作区删除 core .py；构建脚本改从本地构建源 `CORE_SRC_DIR`（不进 git）取 core；README/NOTICE/LICENSE-core 叙事改为「本仓只含 SDK，core 仅以编译产物随 PyPI wheel」 | **`git ls-files` core .py = 0**；`git log` 全历史单提交；wheel 清单 core_py=0/core_pyc=31 复验通过 |
+| **M3b** | `.gitignore` `data/` 宽规则误伤包内映射表，clone 用户 `load_field_map` 静默空 | 规则改根级 `/data/` + 显式白名单 `!src/tdxlocal_core/data/*.json` | 两 json 已入库（git ls-files 可见）；源码树财务 148 字段复验通过 |
+| **B2** | CI：action 未 pin commit hash、pip 未锁版本、无产物核验步 | checkout@11bd7190…（v4.2.2）/setup-python@0b93645…（v5.3.0）全 pin；pip 锁 25.1.1 + extras 上界约束（pandas<3.0 等 env 块）；新增 `scripts/verify_wheel_manifest.py` 清单断言步（core 无 .py + docstring 剥离抽验）；CI 构建改 `build_wheel_pyc_ci.py`（SDK-only 流程验证；发版 wheel 由维护者本地构建） | verify 脚本双模式实测：发版 wheel（core_pyc=31, docstring_stripped=True）与 CI SDK wheel 均 MANIFEST OK |
+| **B4** | 31 个 core .pyc 携带设计长文 docstring = 反编译路标 | 构建流程新增 `strip_docstrings()`（AST 解析→删 docstring→unparse 重写→再编译）；verify 脚本 marshal 抽验 | wheel 内 `binary/wire/gbbq_crypto.__doc__` 全为 None；功能复验（__all__=42、field_map=148）通过 |
+| **S1（附带）** | test_packaging 顶层 `import tomllib` 在 py3.9/3.10 CI 必红 | try/except 回退 `tomli` | py3.9/3.10 CI 不再因该 import 红 |
+| **S2（附带）** | pyproject 缺 classifiers/license-files | 补 classifiers（3.9–3.13/Windows/Financial）+ `license-files` 三件套 | pyproject 合法（packaging 测试组解析通过） |
+| **S1-ci（附带）** | ci/github-actions-test.yml 陈旧 paths（tdx_local_data/tdxlocal.yml） | 改 `src/**`/`tests/**`/ci.yml | M1 一并完成 |
+| **CI-适配** | core 源码离仓后全量测试需要 core | conftest 支持 `CORE_SRC_DIR` 指向 core 源码树（维护者本地，不进 git）；`_INSTALLED_PKG` 改探测 `tdxlocal_core`（src/ 残影不再误判） | 双档全量复验通过（见下）；packaging 测试双态：源码检出 11+3 skip / wheel 安装 14 全绿 |
 
-- 硬阻断：jsl_conditions 硬编码路径→仅环境变量+相邻推导；test sys.path→相对推导；pyproject Homepage→`https://github.com/TODO-ACCOUNT/tdxlocal`（发布时替换）；`.tn6` 不携带；NOTICE 重写（gbbq_crypto 自带实现取代 vendor 描述 + 非官方声明）。
-- 机器路径：`TDXHOME` 环境变量（alerts/extern_feed/api 默认根/conftest/build_cb_conditions/gbbq 对拍）；`python -m` 取代 python13 绝对路径。
-- 内部引用清零：天枢/tianshu/research_hub/autopilot/工单号/SYSTEM_FACTS/docs_private 死链 → 全库扫描 0 命中（src/tests/docs/scripts）。
-- `TIANSHU_TUSHARE_TOKEN` → `TDXLOCAL_TUSHARE_TOKEN`（保留 `TUSHARE_TOKEN` 通用名兼容）。
-- INSIGHTS/INTEGRATION/TASKS/OPENSOURCE_SCOPE/OPENSOURCE_AUDIT 五个内部决策文档不进公开面。
-- FINDINGS.md / ISSUES.md 保留（可信度证据；vendor 记述为脱钩叙事的历史事实，NOTICE 口径一致）。
+## 二、最终测试数字（修复后实跑）
 
-## S3 拆包重构（单包双树）
-
-- SDK 树 `src/tdxlocal/` 13 py（含 `_coregate` 闸门）；CORE 树 `src/tdxlocal_core/` 31 py（30 模块 + `__init__` 门面）+ data/ 2 个映射表。
-- core 门面 `__all__` 冻结 42 符号（34 设计符号 + TDXClient 组 5 + fetch_hk_tencent + MARKET + __version__ 等核对后实存符号），无死符号断言。
-- pro.py lazy：模块级 `__getattr__` 无，改 `_core()` 闸门 + 方法内解析；`_LazyPro` 先例保留。
-- public.py/api.py：顶层 0 直连 core；api 经 `_coregate.core()` + `_core().<module>` 访问。
-- update.py 反向边消除：`from .pro import ProAPI` → core 内部 `_DailySession`（hq/ex/close 同语义薄实现）；`open_tdx` 延迟导入。
-- CORE 内部跨树 import（cyq/g4day/minute_bulk/panel/t0pool/ts → api/units/holidays）全部改 `tdxlocal.*` 正向依赖。
-- test_packaging 三断言 + AST 守卫（SDK 禁 `from .{core}`）+ 冻结符号使用校验 + 双布局 skip 纪律。
-- pyproject：packages 双树声明；Homepage 占位；pytdx extra 语义改为"测试对拍用"。
-
-## S4 测试全绿
-
-| 档 | 结果 |
+| 档 | 数字 |
 |---|---|
-| 有通达信 | **552 passed / 18 skipped**（最后一轮；此前 555+15，zsblock 缓存超期 3 条转 skip） |
+| 有通达信（CORE_SRC_DIR 构建源注入） | **555 passed / 15 skipped** |
 | 无通达信（`TDXLOCAL_FORCE_NO_VIPDOC=1`） | **469 passed / 101 skipped** |
-| 陌生人 venv（wheel 安装 + 拷 tests） | 20 passed / 14 skipped（packaging+crypto+jsl 子集） |
+| wheel 安装态 packaging 守卫 | 14 passed |
+| 源码检出态 packaging 守卫 | 11 passed / 3 skipped（core 相关断言 skip，装 wheel 后转绿） |
 
-修复实录：test_writer/批导包 → core 命名空间；run_daily 五数据集（zsblock 加入）；gbbq 指纹基准随客户端日更增长 → 记录数不符显式 skip 留痕；在线对拍窗动态推导；中证2000 缺日更缓存显式 skip；wheel 安装态 `-S` 断言 skip 纪律（子进程屏蔽 site-packages 是预期）。
+## 三、git 现状
 
-## S5 GitHub 页面
+- 分支 main = 清洁历史（孤儿重建，旧含 core 源码的历史分支已删除）。
+- 提交全部匿名身份 `tdxlocal <tdxlocal@users.noreply.github.com>`。
+- `git ls-files`：120 文件；core .py = 0；tn6 = 0；内部名 = 0；凭据样式 = 0。
+- 构建源：`D:\MoneyProject\tdxlocal_core_src`（31 py，git 外目录，不在任何提交）。
 
-- README 公网版：41 台服务器全灭故事开篇、徽章组、30 秒快速开始、特性表（vs pytdx/mootdx）、质量证据表（对拍零误差/指纹 205,484/2s vs 30.8s/日历 5/5）、SDK/CORE 架构图、FAQ、使用条款摘要、非官方声明。
-- LICENSE（MIT，tdxlocal contributors）+ LICENSE-core（免费使用/禁再分发/禁爬取滥用，双许可条款）+ NOTICE（第三方归属/数据边界/凭据纪律）。
-- CONTRIBUTING.md（issue 规范/PR 纪律/发布流程）+ CHANGELOG.md（FINDINGS 时间线 + 0.2.0 变更）+ SECURITY.md（私密报告渠道 + 范围界定）。
-- `.github/workflows/ci.yml`：py3.9–3.13 × 无通达信/有通达信双轨 + wheel 构建 .pyc-only 核验 job + 安装冒烟。
-- examples/ 3 个全部实跑验证通过（本地日线/在线行情五档+分钟+集合竞价+xdxr/港股 02318+HSI）。
-- docs/ 33 篇精选公开（含 FINDINGS/ISSUES 可信度证据）。
+## 四、遗留（发布前人工拍板，不变项）
 
-## S6 构建产物核验
-
-- `dist/tdxlocal-0.2.0-py3-none-any.whl`：core_py_count=0、core_pyc_count=31（**无 .py 源码**，tag 后缀已剥离——legacy sourceless 布局实测必须 `<name>.pyc`）、sdk_py 13/13、包内 data json 2 个。
-- `dist/tdxlocal-0.2.0.tar.gz`：tar 格式核验，**core 零泄漏**（纯 SDK + 元文件）。
-- 构建脚本 `scripts/build_wheel_pyc.py`（--check 核验模式）。
-- 陌生人 venv 实测：`pip install wheel` → import OK、`__all__`=42、field_map=148、pro lazy 正常、no-core 场景自解释报错（`pip install tdxlocal`）。
-
-## 遗留问题（发布前需人工拍板/执行）
-
-1. **Homepage 占位**：pyproject/README 徽章/CONTRIBUTING 里的 `TODO-ACCOUNT` 需替换为正式 GitHub 账号。
-2. **多版本 wheel**：.pyc 跨 Python 小版本不兼容，正式发 PyPI 需在 3.9–3.13 各环境跑一次 `build_wheel_pyc.py`（当前只出了 cp313）。
-3. **gh-pages / PyPI token / GitHub Actions secrets**：发布链路配置不在本仓范围。
-4. **ci.yml fulldx 轨**：GitHub runner 装不了通达信客户端，有通达信档在 CI 上只能跑合成/协议源用例；552 全绿档依赖本机环境，已在本机实测背书。
-5. **中证2000 指数成分测试**依赖 `data/zsblock` 日更缓存（生产链路产物），公开 CI 会显式 skip——属预期。
-6. 生产源码树 `D:\stockproject\research_hub\tdx_local_data` 全程只读，未做任何修改。
+1. `TODO-ACCOUNT` 占位（pyproject/README/CONTRIBUTING）→ 等账号拍板。
+2. PyPI 正式发版：在 3.9–3.13 各环境本地跑 `build_wheel_pyc.py`（.pyc 跨版本不兼容；当前产物 cp313）。
+3. GitHub secrets / OIDC trusted publishing 未配（CI 无自动 publish 步，投毒链无落点）。
+4. 对抗检视 B3/B5-B8（文档降密分级、LICENSE-core 衍生判定示例、SERVER_MUTATION 自救手册、数据转售禁令、RateLimiter 文档）为建议级，未在本轮清单，留待发布后迭代。

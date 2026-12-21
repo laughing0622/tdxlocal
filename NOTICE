@@ -3,9 +3,10 @@ tdxlocal — 第三方组件与许可声明（NOTICE）
 
 许可结构
 --------
-- SDK 树（`src/tdxlocal/`）：MIT（见 LICENSE）。
-- CORE 树（`src/tdxlocal_core/`）：专有许可（见 LICENSE-core）——
-  免费使用、禁止再分发、禁止将其用于对数据源的爬取滥用。
+- SDK 树（`src/tdxlocal/`）：MIT（见 LICENSE），源码随本仓公开。
+- CORE 树（`tdxlocal_core`）：专有许可（见 LICENSE-core）——免费使用、
+  禁止再分发、禁止爬取滥用。**CORE 源码不随本仓分发**：本仓只含 SDK；
+  CORE 仅以编译产物（.pyc）随 PyPI wheel 分发。
 - 本文件记录第三方组件归属与数据边界。
 
 一、第三方组件（均不随本仓库分发）
@@ -23,9 +24,9 @@ tdxlocal — 第三方组件与许可声明（NOTICE）
   1. `binary.py` 的 32 字节记录布局 —— 公开的二进制格式事实，多实现一致；
   2. `net.py` / `exhq.py` 的协议帧与字段解析 —— 按实测报文重写，字段命名沿用社区口径；
   3. `pool.py` 的板块号映射 —— 按 `tdx2db`（MIT 系生态）的公开规则重写。
-- `gbbq_crypto.py` 的解密算法与密钥表源自社区公开实现（pytdx
-  `gbbq_reader.py`）**重写**，在此致谢原作者；该文件随 CORE 树的专有许可分发，
-  若需按 MIT 再分发请自行与上游许可核对。
+- `gbbq_crypto` 的解密算法与密钥表源自社区公开实现（pytdx
+  `gbbq_reader.py`）**重写**，在此致谢原作者；随 CORE 编译产物（wheel）
+  按专有许可分发，若需按 MIT 再分发请自行与上游许可核对。
 
 二、随包分发的数据文件
 ----------------------

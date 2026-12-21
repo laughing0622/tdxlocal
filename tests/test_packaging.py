@@ -19,10 +19,14 @@ import ast
 import importlib.util
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+
+try:                                     # 3.11+ 标准库；3.9/3.10 回退 tomli
+    import tomllib
+except ModuleNotFoundError:              # pragma: no cover
+    import tomli as tomllib              # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -34,7 +38,9 @@ PKG = SRC / "tdxlocal"
 # wheel 安装态（拷 tests 到临时目录跑）时这批测试显式 skip：
 # 安装态正确性由 CI 的 build job 与陌生人 venv 冒烟负责。
 _IS_SOURCE_CHECKOUT = (SRC / "tdxlocal" / "__init__.py").is_file() and PYPROJECT.is_file()
-_INSTALLED_PKG = importlib.util.find_spec("tdxlocal") is not None
+# 编译 core 可导入判定：用 tdxlocal_core 探测（tdxlocal 经 conftest src/ 必然可见）
+_INSTALLED_PKG = importlib.util.find_spec("tdxlocal_core") is not None \
+    and (importlib.util.find_spec("tdxlocal_core").origin is not None)
 _checkout = pytest.mark.skipif(not _IS_SOURCE_CHECKOUT,
                             reason="非源码检出布局（wheel 安装态）")
 # 顶层 import 的第三方包 → 它所属的 optional extra。
@@ -195,6 +201,7 @@ def test_sdk_tree_never_imports_core_modules():
     assert not violations, "SDK 树出现绕过 core 门面的直连 import：\n" + "\n".join(violations)
 
 
+@pytest.mark.skipif(not _INSTALLED_PKG, reason="core 未安装（本仓源码检出无 core；装 wheel 后生效）")
 def test_core_all_symbols_resolve():
     """冻结边界无死符号：__all__ 里每个符号都能真实解析。"""
     import tdxlocal_core
@@ -207,6 +214,7 @@ def test_core_all_symbols_resolve():
 _checkout
 @pytest.mark.skipif(not _IS_SOURCE_CHECKOUT,
                     reason="非源码检出布局")
+@pytest.mark.skipif(not _INSTALLED_PKG, reason="core 未安装（本仓源码检出无 core；装 wheel 后生效）")
 def test_sdk_core_symbol_usage_within_frozen_all():
     """R2：SDK 树 `from tdxlocal_core import X` 的每个 X ⊆ 冻结 __all__。"""
     import tdxlocal_core
@@ -314,6 +322,7 @@ def test_facade_call_raises_self_explanatory_without_core():
 
 
 _checkout
+@pytest.mark.skipif(not _INSTALLED_PKG, reason="core 未安装（本仓源码检出无 core；装 wheel 后生效）")
 def test_full_modules_import_with_optional_env():
     """装上含编译 core 的环境（editable/源码树）后，全量模块可导入。
 

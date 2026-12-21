@@ -4,9 +4,10 @@ tdxlocal CORE 许可（LICENSE-core）
 适用范围
 --------
 
-本许可仅适用于 CORE 实现树 `src/tdxlocal_core/`（下称"CORE"）——
-即通达信位级解析、行情协议、解密内核与更新编排等实现层代码及其编译产物。
-SDK 树 `src/tdxlocal/`（门面层）另行按 MIT 许可发布（见 LICENSE）。
+本许可仅适用于 CORE 实现（下称"CORE"）——即通达信位级解析、行情协议、
+解密内核与更新编排等实现层代码及其编译产物。**CORE 源码不随本仓分发**；
+获取途径仅限官方 PyPI wheel（编译形态）。SDK 树 `src/tdxlocal/`
+（门面层）另行按 MIT 许可发布（见 LICENSE）。
 
 条款
 ----

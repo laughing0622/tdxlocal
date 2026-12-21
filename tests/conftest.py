@@ -24,6 +24,20 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+# 本仓只含 SDK 源码：src/tdxlocal_core 仅剩 data/（无 .py）。跑全量测试需要
+# 编译 core（wheel 安装态，或维护者本地构建源）。CORE_SRC_DIR 指向「以
+# tdxlocal_core 为目录名」的 core 源码树（典型维护者布局：core_build/tdxlocal_core）。
+# 注意：src/ 里的无 .py 残影目录会产生 namespace 包，必须排在真 core 之后
+# （remove + append），否则遮蔽真包。
+_CORE_ENV = os.environ.get("CORE_SRC_DIR", "").strip()
+if not (SRC / "tdxlocal_core" / "__init__.py").is_file():
+    if _CORE_ENV and Path(_CORE_ENV, "__init__.py").is_file():
+        if _CORE_ENV not in sys.path:
+            sys.path.insert(0, _CORE_ENV)
+    if SRC in sys.path:
+        sys.path.remove(str(SRC))
+        sys.path.append(str(SRC))
+
 _REAL_TDX_ROOT = (os.environ.get("TDXHOME", r"d:\programfiles\tdx")
                   .strip().lower() or r"d:\programfiles\tdx")
 _FORCE_NO_VIPDOC = os.environ.get("TDXLOCAL_FORCE_NO_VIPDOC", "").strip() == "1"

@@ -8,10 +8,22 @@ version = "0.2.0"
 description = "通达信本地数据解析：日线/财务148字段/除权/行业/板块/名称/tushare兼容出口"
 readme = "README.md"
 requires-python = ">=3.9"
-# 双许可：SDK 树（src/tdxlocal）MIT；CORE 树（src/tdxlocal_core）专有条款
+# 双许可：本仓（GitHub）与 SDK 树（src/tdxlocal）MIT；CORE 实现（tdxlocal_core，
+# 不随本仓分发，仅以编译产物随 PyPI wheel）专有条款——
 # 见 LICENSE（MIT）与 LICENSE-core（免费使用 / 禁止再分发 / 禁止爬取滥用）。
 license = {text = "MIT"}
+license-files = ["LICENSE", "LICENSE-core", "NOTICE"]
 dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
 
 [project.optional-dependencies]
 # 核心（dependencies = []）零第三方依赖——这不是宣称而是被断言的：
@@ -36,10 +48,7 @@ all = [
 Homepage = "https://github.com/TODO-ACCOUNT/tdxlocal"  # 发布前替换为正式仓地址
 
 [tool.setuptools]
-# 双源码树：SDK（tdxlocal，源码分发）+ CORE（tdxlocal_core，发布 wheel 内
-# 仅编译产物 .pyc——由 scripts/build_wheel_pyc.py 构建，sdist 只含 SDK）。
-packages = ["tdxlocal", "tdxlocal_core"]
+# 本仓只含 SDK 源码树。CORE（tdxlocal_core）不随本仓分发：正式发版 wheel 由
+# 维护者本地构建（scripts/build_wheel_pyc.py 从构建源编译 .pyc 并剥 docstring）。
+packages = ["tdxlocal"]
 package-dir = {"" = "src"}
-
-[tool.setuptools.package-data]
-tdxlocal_core = ["*.pyc", "data/*.json"]
