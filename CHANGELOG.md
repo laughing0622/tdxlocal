@@ -20,8 +20,8 @@
   日更连接下沉为 core 内部 `_DailySession`。
 - 机器路径参数化：`TDXHOME`（通达信安装根）、`TDXLOCAL_CB_PANEL`（对账面板）、
   `TDXLOCAL_JSL_CONFIG`（集思录配置）；全部硬编码项目路径清除。
-- tushare 令牌环境变量改名 `TIANSHU_TUSHARE_TOKEN` → `TDXLOCAL_TUSHARE_TOKEN`
-  （旧名仍兼容读取顺序中的 `TUSHARE_TOKEN`）。
+- tushare 令牌环境变量统一为 `TDXLOCAL_TUSHARE_TOKEN`（去除内部系统名前缀；
+  通用名 `TUSHARE_TOKEN` 仍兼容读取）。原含内部前缀的变量名已废弃。
 - `financial.load_field_map` / `dbf.load_field_map` 改为优先读包内映射表
   （随 wheel 分发），源码树回退 `<repo>/data/`。
 - 财务/基础表映射表（`gpcw_field_map.json` / `basedbf_field_map.json`）

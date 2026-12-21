@@ -8,7 +8,7 @@
 
 | # | 检视问题 | 修复动作 | 验证结果 |
 |---|---|---|---|
-| **M1** | `tdx_local_data` 内部名残留 7 行（ci/github-actions-test.yml:12,14,19、DATA_QUALITY.md:264、ISSUES.md:255、REQUIREMENTS.md:3、pro.py:60） | 逐处改写：CI paths 改 `src/**`、报告落点改 `<数据仓>`、`git ls-files src`、删项目代号行、pro.py 文档串改 `<repo>/data/` | 全仓扫描 `tdx_local_data` = **0 命中**（git ls-files 全量 grep） |
+| **M1** | 生产仓目录名 内部名残留 7 行（ci/github-actions-test.yml:12,14,19、DATA_QUALITY.md:264、ISSUES.md:255、REQUIREMENTS.md:3、pro.py:60） | 逐处改写：CI paths 改 `src/**`、报告落点改 `<数据仓>`、`git ls-files src`、删项目代号行、pro.py 文档串改 `<repo>/data/` | 全仓扫描 生产仓目录名 = **0 命中**（git ls-files 全量 grep） |
 | **M1b** | 被剔除文档死链（UNIFIED_API:4→INTEGRATION、EXTERN_API:222,231→INSIGHTS、CHANGELOG:50→OPENSOURCE_SCOPE、CHANGELOG:54 工单号、ISSUES:5→OPENSOURCE_AUDIT） | 全部改自足表述或指向存档说明 | `INSIGHTS.md\|INTEGRATION.md\|OPENSOURCE_SCOPE\|OPENSOURCE_AUDIT\|TASKS.md` 扫描 = **0 命中** |
 | **M2** | README「解密 2 秒」虚标（F-011 实载 6.8s）；「41 条实测发现」虚标（实为 11 条，41 是服务器台数） | 改「6.8 秒（上游 30.8 秒，4.5×）」；改「11 条实测发现；41 是协议服务器实测台数」 | README 与 FINDINGS 逐字对齐；`2 秒\|41 条` 扫描 0 命中 |
 | **B1** | 555 vs 552 测试数矛盾；README「逐行单位切换」与 F-009（溢出压缩真因）口径冲突 | 统一为最终实测 **555/15（有通达信）+ 469/101（无通达信）**（修复后复验值）；故事段改「×100 溢出压缩（F-009）静默低估 100 倍、逐行识别反解还原」 | README 徽章/证据表/FAQ 三处一致 |
@@ -18,7 +18,7 @@
 | **B4** | 31 个 core .pyc 携带设计长文 docstring = 反编译路标 | 构建流程新增 `strip_docstrings()`（AST 解析→删 docstring→unparse 重写→再编译）；verify 脚本 marshal 抽验 | wheel 内 `binary/wire/gbbq_crypto.__doc__` 全为 None；功能复验（__all__=42、field_map=148）通过 |
 | **S1（附带）** | test_packaging 顶层 `import tomllib` 在 py3.9/3.10 CI 必红 | try/except 回退 `tomli` | py3.9/3.10 CI 不再因该 import 红 |
 | **S2（附带）** | pyproject 缺 classifiers/license-files | 补 classifiers（3.9–3.13/Windows/Financial）+ `license-files` 三件套 | pyproject 合法（packaging 测试组解析通过） |
-| **S1-ci（附带）** | ci/github-actions-test.yml 陈旧 paths（tdx_local_data/tdxlocal.yml） | 改 `src/**`/`tests/**`/ci.yml | M1 一并完成 |
+| **S1-ci（附带）** | ci/github-actions-test.yml 陈旧 paths（生产仓目录名/tdxlocal.yml） | 改 `src/**`/`tests/**`/ci.yml | M1 一并完成 |
 | **CI-适配** | core 源码离仓后全量测试需要 core | conftest 支持 `CORE_SRC_DIR` 指向 core 源码树（维护者本地，不进 git）；`_INSTALLED_PKG` 改探测 `tdxlocal_core`（src/ 残影不再误判） | 双档全量复验通过（见下）；packaging 测试双态：源码检出 11+3 skip / wheel 安装 14 全绿 |
 
 ## 二、最终测试数字（修复后实跑）
