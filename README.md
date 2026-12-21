@@ -9,7 +9,7 @@
 <a href="LICENSE-core"><img alt="Core: proprietary" src="https://img.shields.io/badge/core-proprietary%20(free%20to%20use)-orange"></a>
 <img alt="Python" src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue">
 <img alt="Code style" src="https://img.shields.io/badge/code%20style-flake8%20(clean)-brightgreen">
-<a href="tests/"><img alt="tests" src="https://img.shields.io/badge/tests-555%20passed%20%2B%2015%20skipped%20(TDX)%20%C2%B7%20469%20passed%20%2B%20101%20skipped%20(no%20TDX)-brightgreen"></a>
+<a href="tests/"><img alt="tests" src="https://img.shields.io/badge/tests-562%20passed%20%2B%208%20skipped%20(TDX)%20%C2%B7%20474%20passed%20%2B%2096%20skipped%20(no%20TDX)-brightgreen"></a>
 </p>
 
 > **非官方声明**：本项目与通达信及其权利人无关联、未获官方认可。
@@ -82,7 +82,7 @@ r.names()                                     # 55,053 代码→名称全量
 | 基金净值 | ✅ | ❌ | ❌ | ExHq 场外 |
 | 筹码分布 | ✅ 自算 | ❌ | ❌ | |
 | tushare 形状门面 | ✅ | ❌ | ❌ | 换数据源零改码 |
-| 无通达信环境测试 | ✅ 469+ | — | — | 黄金样本可重放 |
+| 无通达信环境测试 | ✅ 474+ | — | — | 黄金样本可重放 |
 | 安装体积 | wheel ~1MB | — | — | 零第三方核心依赖 |
 
 ## 质量证据（每个数字可溯源）
@@ -94,7 +94,7 @@ r.names()                                     # 55,053 代码→名称全量
 | 解密性能 | 同数据 6.8 秒（上游 30.8 秒，4.5×），纯标准库 | docs/FINDINGS.md F-011 |
 | 交易日历 | 与 tushare `trade_cal` 5/5 零差集 | docs/UNIFIED_API.md |
 | 换手率锚点 | 000001.SZ @ 2026-11-06 = 0.8453% 逐位一致 | tests/test_breadth_tdx_iface.py |
-| 测试规模 | 555 passed / 15 skipped（有通达信）；469 passed / 101 skipped（无通达信，`TDXLOCAL_FORCE_NO_VIPDOC=1`） | 双档实测（CI 为无通达信档） |
+| 测试规模 | 562 passed / 8 skipped（有通达信）；474 passed / 96 skipped（无通达信，`TDXLOCAL_FORCE_NO_VIPDOC=1`） | 双档实测（CI 为无通达信档） |
 | 黄金样本 | 合成字节 fixtures，任何人 clone 可重放（sha256 锁定） | tests/test_golden_fixtures.py |
 | 接口审计 | 256 个公开接口逐个实测归类 | docs/DATA_INTERFACE_AUDIT.md |
 
@@ -180,7 +180,7 @@ r.names()                                     # 55,053 代码→名称全量
 **Q: 不装通达信客户端能用吗？**
 本地文件读取不行（没有文件可读）；在线协议接口（`stk_mins`/`realtime_quote`/
 港股等）可以，只连行情服务器。测试套件同样支持无通达信环境
-（`TDXLOCAL_FORCE_NO_VIPDOC=1`，469+ 用例）。
+（`TDXLOCAL_FORCE_NO_VIPDOC=1`，474+ 用例）。
 
 **Q: 从 GitHub clone 源码装，为什么调用时报「tdxlocal core 未随当前环境安装」？**
 设计如此：SDK 层源码可见（MIT），实现层只随 wheel 编译分发。

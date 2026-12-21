@@ -31,9 +31,12 @@ if str(SRC) not in sys.path:
 # （remove + append），否则遮蔽真包。
 _CORE_ENV = os.environ.get("CORE_SRC_DIR", "").strip()
 if not (SRC / "tdxlocal_core" / "__init__.py").is_file():
+    # CORE_SRC_DIR 指向以 tdxlocal_core 为目录名的源码树；注入其【父目录】
+    # （包名=目录名，import 机制在父目录下找 tdxlocal_core/）。
     if _CORE_ENV and Path(_CORE_ENV, "__init__.py").is_file():
-        if _CORE_ENV not in sys.path:
-            sys.path.insert(0, _CORE_ENV)
+        _core_parent = str(Path(_CORE_ENV).parent)
+        if _core_parent not in sys.path:
+            sys.path.insert(0, _core_parent)
     if SRC in sys.path:
         sys.path.remove(str(SRC))
         sys.path.append(str(SRC))

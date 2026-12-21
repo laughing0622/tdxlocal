@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -245,9 +246,14 @@ def _run_py(body: str, *, stdlib_only: bool = False) -> subprocess.CompletedProc
         + body
     )
     args = [sys.executable] + (["-S"] if stdlib_only else []) + ["-c", code]
+    env = dict(os.environ)
+    core_env = os.environ.get("CORE_SRC_DIR", "").strip()
+    if core_env and Path(core_env, "__init__.py").is_file():
+        env["PYTHONPATH"] = str(Path(core_env).parent) + os.pathsep \
+            + env.get("PYTHONPATH", "")
     return subprocess.run(
         args,
-        capture_output=True, text=True, timeout=120,
+        capture_output=True, text=True, timeout=120, env=env,
     )
 
 

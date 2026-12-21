@@ -20,9 +20,13 @@ def test_zsblock_cache_and_members():
     cache = Path(__file__).resolve().parents[1] / "data" / "zsblock" / "block_zs.dat"
     if not cache.is_file():
         pytest.skip("未跑过 zsblock 日更")
+    try:
+        members_hs300 = len(pro.index_member("沪深300"))
+    except FileNotFoundError:
+        pytest.skip("无通达信环境：指数成分解析需要本地客户端 hq_cache 兜底")
     st = load_state().get("zsblock", {})
     assert st.get("size") == cache.stat().st_size
-    assert len(pro.index_member("沪深300")) == 300
+    assert members_hs300 == 300
     assert len(pro.index_member("创业板指")) == 100
 
 
