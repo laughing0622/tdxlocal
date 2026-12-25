@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
          "--no-build-isolation", "-w", str(out), "."],
         cwd=stage, check=True)
     shutil.rmtree(stage, ignore_errors=True)
-    wheels = sorted(out.glob("tdxlocal-*.whl"))
+    wheels = sorted(out.glob("py_tdxlocal-*.whl"))
     assert wheels, "SDK wheel 未产出"
     whl = wheels[-1]
     rep = lib.verify_artifacts(whl, None, expect_core=False)

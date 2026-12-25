@@ -234,7 +234,7 @@ def verify_artifacts(wheel: Path, sdist: Path | None, *, root: Path | None = Non
     report: dict = {"wheel": wheel.name, "version": version,
                     "sdk_expected": len(sdk_expected), "problems": []}
     problems: list[str] = report["problems"]
-    if wheel.name != f"tdxlocal-{version}-{wheel_tag}-none-any.whl":
+    if wheel.name != f"py_tdxlocal-{version}-{wheel_tag}-none-any.whl":
         problems.append(f"wheel 文件名与版本/tag 不一致：{wheel.name}（期望 tag {wheel_tag}）")
     with zipfile.ZipFile(wheel) as z:
         names = z.namelist()

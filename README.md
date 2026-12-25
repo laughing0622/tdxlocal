@@ -43,7 +43,7 @@ detect_unit_switch），并与 tushare 对拍验证。
 ## 30 秒快速开始
 
 ```bash
-pip install tdxlocal            # wheel 内含编译 core；GitHub 源码检出只含 SDK
+pip install py-tdxlocal            # wheel 内含编译 core；GitHub 源码检出只含 SDK
 ```
 
 ```python
@@ -184,7 +184,7 @@ r.names()                                     # 55,053 代码→名称全量
 
 **Q: 从 GitHub clone 源码装，为什么调用时报「tdxlocal core 未随当前环境安装」？**
 设计如此：SDK 层源码可见（MIT），实现层只随 wheel 编译分发。
-`pip install tdxlocal` 即可。报错是自解释的，不会是裸栈。
+`pip install py-tdxlocal` 即可。报错是自解释的，不会是裸栈。
 
 **Q: 为什么返回 `list[dict]` 而不是 DataFrame？**
 核心零第三方依赖。需要 DataFrame 时 `from tdxlocal import to_data; to_data(rows)`。

@@ -218,9 +218,9 @@ def build_wheel(repo: Path, out_dir: Path, *, py_exe: Path, core_src: Path) -> P
     # 用目标解释器自己的 pip wheel（--no-build-isolation：stage pyproject 已声明 build-system）
     _run(py_exe, ["-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
                   "-w", str(out_dir), "."], cwd=stage)
-    whl = out_dir / f"tdxlocal-{lib.read_version(repo)}-{tag}-none-any.whl"
+    whl = out_dir / f"py_tdxlocal-{lib.read_version(repo)}-{tag}-none-any.whl"
     if not whl.is_file():
-        got = sorted(p.name for p in out_dir.glob("tdxlocal-*.whl"))
+        got = sorted(p.name for p in out_dir.glob("py_tdxlocal-*.whl"))
         raise AssertionError(f"wheel 未产出：期望 {whl.name}，实得 {got}")
     shutil.rmtree(stage, ignore_errors=True)
     return whl
@@ -233,7 +233,7 @@ def build_sdist(repo: Path, out_dir: Path, *, py_exe: Path) -> Path:
     _run(py_exe, ["-c", (
         "from setuptools import build_meta; "
         f"print(build_meta.build_sdist(r'{out_dir}'))")], cwd=stage)
-    name = f"tdxlocal-{lib.read_version(repo)}.tar.gz"
+    name = f"py_tdxlocal-{lib.read_version(repo)}.tar.gz"
     sdist = out_dir / name
     assert sdist.is_file(), f"sdist 未产出：{sdist}"
     shutil.rmtree(stage, ignore_errors=True)
@@ -290,7 +290,7 @@ def _dist_paths(repo: Path, ver: str) -> tuple[Path, Path]:
     d = repo / "build_pyc" / "stage_dist"
     version = lib.read_version(repo)
     tag = "cp" + ver.replace(".", "")
-    return d / f"tdxlocal-{version}-{tag}-none-any.whl", d / f"tdxlocal-{version}.tar.gz"
+    return d / f"py_tdxlocal-{version}-{tag}-none-any.whl", d / f"py_tdxlocal-{version}.tar.gz"
 
 
 def main(argv: list[str] | None = None) -> int:

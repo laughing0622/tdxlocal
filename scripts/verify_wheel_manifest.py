@@ -31,10 +31,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="CI SDK-only wheel（无 core）")
     args = ap.parse_args(argv)
     dist = Path(args.dist)
-    wheels = sorted(dist.glob("tdxlocal-*.whl"))
+    wheels = sorted(dist.glob("py_tdxlocal-*.whl"))
     assert wheels, f"{dist} 下无 wheel"
     whl = wheels[-1]
-    sdists = sorted(dist.glob("tdxlocal-*.tar.gz"))
+    sdists = sorted(dist.glob("py_tdxlocal-*.tar.gz"))
     sdist = sdists[-1] if sdists else None
     rep = lib.verify_artifacts(
         whl, sdist, expect_core=not args.sdk_only,
