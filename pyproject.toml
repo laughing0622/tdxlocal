@@ -1,17 +1,19 @@
 [build-system]
-requires = ["setuptools>=64"]
+# setuptools >=77 才有 PEP 639（license 走 SPDX 表达式 + license-files）；
+# 上界锁 minor：2026-12-25 实测 77/78/80 均可构建，81+ 未验证。
+requires = ["setuptools>=77,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tdxlocal"
-version = "0.2.0"
+dynamic = ["version"]
 description = "通达信本地数据解析：日线/财务148字段/除权/行业/板块/名称/tushare兼容出口"
 readme = "README.md"
 requires-python = ">=3.9"
 # 双许可：本仓（GitHub）与 SDK 树（src/tdxlocal）MIT；CORE 实现（tdxlocal_core，
 # 不随本仓分发，仅以编译产物随 PyPI wheel）专有条款——
 # 见 LICENSE（MIT）与 LICENSE-core（免费使用 / 禁止再分发 / 禁止爬取滥用）。
-license = {text = "MIT"}
+license = "MIT"
 license-files = ["LICENSE", "LICENSE-core", "NOTICE"]
 dependencies = []
 classifiers = [
@@ -52,3 +54,7 @@ Homepage = "https://github.com/laughing0622/tdxlocal"
 # 维护者本地构建（scripts/build_wheel_pyc.py 从构建源编译 .pyc 并剥 docstring）。
 packages = ["tdxlocal"]
 package-dir = {"" = "src"}
+
+[tool.setuptools.dynamic]
+# 版本号唯一来源：src/tdxlocal/__init__.py 的 __version__。
+version = {attr = "tdxlocal.__version__"}

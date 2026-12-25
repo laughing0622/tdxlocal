@@ -56,7 +56,18 @@ pip install -e ".[all]"   # 带全部可选依赖
 
 ## 发布（维护者）
 
+需要本地 CORE 构建源（目录里直接放 tdxlocal_core 的 31 个 `*.py`，不进本仓），
+以及 3.9–3.13 五个 CPython 解释器（`.pyc` 只被同小版本解释器加载，每个版本
+一份 wheel，文件名带 `cp39`…`cp313` 标签）。
+
 ```bash
-python scripts/build_wheel_pyc.py      # 产出 dist/：.pyc-only wheel + SDK sdist
-python scripts/build_wheel_pyc.py --check
+# 各目标解释器放 <py-home>/<ver>/Scripts/python.exe（默认 %LOCALAPPDATA%/tdxlocal-build/pyenvs）
+# 每个 venv 里装 pip==25.1.1 + setuptools>=77,<81（例：uv venv --seed -p 3.11 <py-home>/3.11）
+CORE_SRC_DIR=<含 core *.py 的目录> python scripts/build_wheel_pyc.py
+python scripts/build_wheel_pyc.py --check        # 只读核验 5 份 wheel + sdist
 ```
+
+产物在 `build_pyc/stage_dist/`（被 git 跟踪留档）：5 份 `cp3x` wheel + 1 份
+SDK-only sdist。脚本逐版本校验清单、字节码版本、docstring 剥离、绝对路径与
+元数据（extras），并在隔离 venv 里安装、真调 `pro.daily` 冒烟；任一失败即退 1。
+详见 `docs/RELEASING.md`。

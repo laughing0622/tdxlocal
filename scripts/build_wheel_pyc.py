@@ -1,32 +1,37 @@
 # -*- coding: utf-8 -*-
-"""build_wheel_pyc.py — 发布产物构建（.pyc-only wheel + SDK-only sdist）。
+"""build_wheel_pyc.py — 发布产物构建（逐版本 .pyc-only wheel + SDK-only sdist）。
 
 ## 发布形态（与仓库叙事一致）
 
 - **本仓（GitHub）只含 SDK 源码**（``src/tdxlocal``，MIT）。
-- **CORE 实现源码（tdxlocal_core）只存在于生产仓**，永不进本仓。
-- wheel = SDK 源码 + CORE 编译产物（.pyc，发版时剥 docstring）；
-  sdist = 纯 SDK。构建脚本从 ``CORE_SRC_DIR``（生产仓路径，环境变量
-  可覆盖）取 core 源码编译，**生产仓路径不出现在公开仓任何提交里**。
-
-## 产物
-
-1. **wheel**：SDK 源码 + CORE .pyc（无 docstring，见 strip_docstrings）。
-2. **sdist**：纯 SDK 树 + 文档 + 测试。
+- **CORE 实现源码（tdxlocal_core）只存在于维护者本地构建源**，永不进本仓。
+- wheel = SDK 源码 + CORE 编译产物（.pyc，发版时剥 docstring）；sdist = 纯 SDK。
+- **每个 Python 小版本一个 wheel**：.pyc 只被同小版本解释器加载，所以 0.2.0
+  宣称支持的 3.9–3.13 各产出一份 ``tdxlocal-{ver}-py3-none-any.whl``；
+  每份都用**对应版本的解释器**编译 core 并做安装冒烟。
 
 ## 用法
 
-    python scripts/build_wheel_pyc.py            # 产出 dist/ wheel + sdist
-    python scripts/build_wheel_pyc.py --check    # 只核验产物清单
+    python scripts/build_wheel_pyc.py                 # 构建本地构建矩阵里的目标版本
+    python scripts/build_wheel_pyc.py --targets 3.12,3.13
+    python scripts/build_wheel_pyc.py --check         # 只核验产物清单
 
-环境变量：``CORE_SRC_DIR``＝core 源码树根（必填，无默认值——本仓不含
-core 源码，也不携带任何机器路径）。
+环境变量：
+
+- ``CORE_SRC_DIR``：**直接包含 core 源码 *.py 的目录**（不是它的父目录）。
+  本仓不含 core 源码，也不携带任何机器路径。
+- ``PY_TARGETS``：目标版本列表（逗号分隔，如 ``3.9,3.10,3.11,3.12,3.13``），
+  覆盖默认全矩阵；可用 ``--targets`` 覆盖。
+- ``BUILD_PY_HOME``：一个解释器版本的存放根（默认 ``<本仓>/build_pyc/pyenvs``，
+  也可用 ``%LOCALAPPDATA%/tdxlocal-build/pyenvs``）。每个版本目录 ``<ver>/``
+  内需有 ``python.exe``（uv 的 ``uv python install`` 或下载的 embeddable 包）。
+
+产物落在 ``build_pyc/stage_dist/``（被 git 跟踪留档）：每个目标版本一份
+wheel + 一份 sdist。``--check`` 只读不写。
 """
 from __future__ import annotations
 
 import argparse
-import ast
-import compileall
 import json
 import os
 import shutil
@@ -35,177 +40,353 @@ import sys
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DIST = ROOT / "build_pyc" / "stage_dist"
-# core 源码不在本仓；从本地构建源取（必填环境变量，无机器路径默认值）：
-# CORE_SRC_DIR 指向【含 tdxlocal_core/ 目录的父目录】。
-CORE_SRC_DIR = Path(os.environ["CORE_SRC_DIR"])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_lib as lib  # noqa: E402
 
-# ── wheel/sdist 各自的 pyproject（构建 stage 内生成，不进 git）──
-PYPROJECT_WHEEL = """\
-[build-system]
-requires = ["setuptools>=64"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "tdxlocal"
-version = "0.2.0"
-description = "通达信本地数据解析：日线/财务148字段/除权/行业/板块/名称/tushare兼容出口"
-readme = "README.md"
-requires-python = ">=3.9"
-license = {text = "MIT"}
-dependencies = []
-
-[tool.setuptools]
-packages = ["tdxlocal", "tdxlocal_core"]
-package-dir = {"" = "src"}
-
-[tool.setuptools.package-data]
-tdxlocal_core = ["*.pyc", "data/*.json"]
-"""
-
-PYPROJECT_SDIST = PYPROJECT_WHEEL.replace(
-    'packages = ["tdxlocal", "tdxlocal_core"]',
-    'packages = ["tdxlocal"]').replace(
-    'tdxlocal_core = ["*.pyc", "data/*.json"]\n', "")
+ROOT = lib.ROOT
+DIST = lib.DIST
+DEFAULT_PY_HOME = Path(
+    os.environ.get("BUILD_PY_HOME")
+    or (Path(os.environ["LOCALAPPDATA"]) if os.environ.get("LOCALAPPDATA")
+        else Path.home() / "AppData" / "Local")
+    / "tdxlocal-build" / "pyenvs")
+# 读解释器路径用的环境变量：CORE_SRC_DIR 只在真正构建时才读（--check 不受影响）。
+_CORE_ENV = "CORE_SRC_DIR"
 
 
-def strip_docstrings(py_file: Path, out_file: Path) -> None:
-    """去 docstring 后重写源码（B4：防 .pyc 反编译泄漏设计文档）。"""
-    tree = ast.parse(py_file.read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef,
-                             ast.ClassDef)):
-            body = node.body
-            if (body and isinstance(body[0], ast.Expr)
-                    and isinstance(body[0].value, ast.Constant)
-                    and isinstance(body[0].value.value, str)):
-                node.body = body[1:] or [ast.Pass()]
-    ast.fix_missing_locations(tree)
-    out_file.write_text(ast.unparse(tree), encoding="utf-8")
+def _core_src_dir() -> Path:
+    raw = os.environ.get(_CORE_ENV, "").strip()
+    assert raw, (
+        f"{_CORE_ENV} 未设置：指向直接包含 tdxlocal_core 源码 *.py 的目录")
+    d = Path(raw)
+    assert d.is_dir(), f"core 源码目录不存在：{d}"
+    mods = lib.list_core_modules(d)
+    assert mods, f"{d} 顶层没有 *.py（CORE_SRC_DIR 传错层级？）"
+    if not (d / "__init__.py").is_file():
+        raise AssertionError(
+            f"{d} 下缺 __init__.py——CORE_SRC_DIR 应是 '含 tdxlocal_core 的父目录'"
+            " 才生效；请直接指向含 core *.py 的那一层")
+    return d
 
 
-def _stage(src_tree: Path, dst_tree: Path) -> None:
-    shutil.copytree(src_tree, dst_tree)
-
-
-def build_wheel(out_dir: Path) -> Path:
-    assert CORE_SRC_DIR.is_dir(), (
-        f"core 源码树不存在：{CORE_SRC_DIR}（设 CORE_SRC_DIR 环境变量指向生产仓）")
-    stage = ROOT / "build_pyc" / "stage_wheel"
-    if stage.exists():
-        shutil.rmtree(stage)
-    stage.mkdir(parents=True)
-    _stage(ROOT / "src" / "tdxlocal", stage / "src" / "tdxlocal")
-    for meta in ("README.md", "LICENSE", "LICENSE-core", "NOTICE"):
-        if (ROOT / meta).is_file():
-            shutil.copy2(ROOT / meta, stage / meta)
-    # CORE 树：B4 剥 docstring → 编译 .pyc → 删源码（sourceless distribution）
-    # 编译前把 co_filename 归一为仓库相对路径（防 wheel 内 .pyc 泄漏机器路径）：
-    # subprocess 以 stage 为 cwd，对相对路径 core_dir 编译 → .pyc 记录相对名。
-    core_dir = stage / "src" / "tdxlocal_core"
-    core_dir.mkdir(parents=True)
-    for py in sorted(CORE_SRC_DIR.glob("*.py")):
-        strip_docstrings(py, core_dir / py.name)
-    rel = core_dir.relative_to(stage).as_posix()
-    r = subprocess.run(
-        [sys.executable, "-m", "compileall", "-q", "-f", rel],
-        cwd=str(stage), check=True, capture_output=True, text=True)
-    assert core_dir.joinpath("__pycache__").is_dir(), "core 编译失败"
-    for p in core_dir.rglob("*.py"):
-        p.unlink()
-    pycache = core_dir / "__pycache__"
-    if pycache.is_dir():                      # 提升 .pyc 到包目录（legacy 布局）
-        # 去掉 tag 后缀（binary.cpython-313.pyc → binary.pyc）：
-        # SourcelessFileLoader 在 legacy 布局只认 `<name>.pyc`。
-        for p in pycache.glob("*.pyc"):
-            stem = p.name.split(".")[0]
-            p.replace(core_dir / (stem + ".pyc"))
-        pycache.rmdir()
-    (stage / "pyproject.toml").write_text(PYPROJECT_WHEEL, encoding="utf-8")
-    # 包内数据文件（字段映射表）随 wheel 分发（源在本仓 git 追踪面）
-    data_src = ROOT / "src" / "tdxlocal_core" / "data"
-    if data_src.is_dir():
-        (stage / "src" / "tdxlocal_core" / "data").mkdir(parents=True,
-                                                         exist_ok=True)
-        for j in data_src.glob("*.json"):
-            shutil.copy2(j, stage / "src" / "tdxlocal_core" / "data" / j.name)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        [sys.executable, "-m", "pip", "wheel", "--no-deps",
-         "--no-build-isolation", "-w", str(out_dir), "."],
-        cwd=stage, check=True, capture_output=True, text=True)
-    wheels = sorted(out_dir.glob("tdxlocal-*.whl"))
-    assert wheels, "wheel 未产出"
-    return wheels[-1]
-
-
-def build_sdist(out_dir: Path) -> Path:
-    stage = ROOT / "build_pyc" / "stage_sdist"
-    if stage.exists():
-        shutil.rmtree(stage)
-    stage.mkdir(parents=True)
-    _stage(ROOT / "src" / "tdxlocal", stage / "src" / "tdxlocal")
-    for meta in ("README.md", "LICENSE", "LICENSE-core", "NOTICE"):
-        if (ROOT / meta).is_file():
-            shutil.copy2(ROOT / meta, stage / meta)
-    (stage / "pyproject.toml").write_text(PYPROJECT_SDIST, encoding="utf-8")
-    out_dir.mkdir(parents=True, exist_ok=True)
+def _marshal_in(exe: Path, pyc_bytes: bytes) -> str:
+    """用目标解释器解析 .pyc 的 marshal 载荷（跨小版本 code 对象布局不同）。"""
     code = (
-        "from setuptools import build_meta\n"
-        "name = build_meta.build_sdist(r'%s')\n"
-        "print(name)\n" % str(out_dir)
+        "import sys, marshal, json\n"
+        "data = sys.stdin.buffer.read()\n"
+        "co = marshal.loads(data)\n"
+        "docs = []; absf = set()\n"
+        "def walk(c, p=''):\n"
+        "    n = p + c.co_name\n"
+        "    consts = c.co_consts\n"
+        "    if consts and isinstance(consts[0], str) and not c.co_name.startswith('<') and consts[0] != c.co_name:\n"
+        "        docs.append(n)\n"
+        "    fn = c.co_filename or ''\n"
+        "    if (len(fn) > 1 and fn[0].isalpha() and fn[1] == ':') or fn.startswith('/'):\n"
+        "        absf.add(fn)\n"
+        "    for k in consts:\n"
+        "        if hasattr(k, 'co_code'):\n"
+        "            walk(k, n + '.')\n"
+        "walk(co)\n"
+        "print(json.dumps({'docstrings': docs, 'abs_files': sorted(absf)}))\n"
     )
-    r = subprocess.run([sys.executable, "-c", code], cwd=stage,
-                       check=True, capture_output=True, text=True)
-    sdist = out_dir / r.stdout.strip().splitlines()[-1]
-    assert sdist.is_file(), f"sdist 未产出: {r.stdout} {r.stderr}"
+    r = subprocess.run([str(exe), "-c", code], input=pyc_bytes[16:],
+                       capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"目标解释器解析 pyc 失败（{exe.name}）：{r.stderr[-300:]}")
+    return json.loads(r.stdout.decode("utf-8"))
+
+
+def _verify_for_target(whl: Path, sdist: Path, *, ver: str, py_exe: Path,
+                       core_count: int) -> dict:
+    """构建时校验（在当前解释器里跑）：字节码版本、docstring、路径、清单、元数据。
+
+    先用当前解释器跑通用清单（不解析 pyc），再用目标解释器解析每个 pyc 的
+    marshal 载荷核对 docstring；字节码魔术数用目标解释器 `importlib.util.MAGIC_NUMBER`
+    比对。
+    """
+    rep = lib.verify_artifacts(whl, sdist, expect_core=True,
+                               expected_pyc=core_count, allow_foreign_magic=True,
+                               wheel_tag=target_tag(py_exe))
+    with zipfile.ZipFile(whl) as z:
+        pycs = [n for n in z.namelist() if n.startswith("tdxlocal_core/") and n.endswith(".pyc")]
+        r = subprocess.run([str(py_exe), "-c",
+                            "import importlib.util; print(importlib.util.MAGIC_NUMBER.hex())"],
+                           capture_output=True, text=True)
+        magic = r.stdout.strip().lower() if r.returncode == 0 else ""
+        bad_magic = []
+        docs = []
+        abs_files = []
+        for p in pycs:
+            data = z.read(p)
+            if magic and data[:4].hex() != magic:
+                bad_magic.append(f"{p}={data[:4].hex()} != {magic}")
+            try:
+                r2 = _marshal_in(py_exe, data)
+                docs += [f"{p}:{d}" for d in r2["docstrings"]]
+                abs_files += [f"{p}:{a}" for a in r2["abs_files"]]
+            except Exception as e:             # noqa: BLE001
+                bad_magic.append(f"{p} 解析失败：{e}")
+    if bad_magic:
+        rep["problems"].append(f"core .pyc 与目标解释器不匹配：{bad_magic[:3]}")
+    if docs:
+        rep["problems"].append(f"core .pyc docstring 残留：{docs[:5]}")
+    if abs_files:
+        rep["problems"].append(f"core .pyc co_filename 含绝对路径：{abs_files[:3]}")
+    rep["ok"] = not rep["problems"]
+    rep["target_magic"] = magic
+    return rep
+
+
+def _py_exe(version: str, py_home: Path) -> Path:
+    """目标解释器：<py_home>/<ver>/Scripts/python.exe（uv venv）或 <ver>/python.exe。"""
+    for cand in (py_home / version / "Scripts" / "python.exe",
+                 py_home / version / "python.exe"):
+        if cand.is_file():
+            return cand
+    raise AssertionError(
+        f"目标解释器不存在：{py_home / version}（先安装 CPython {version} 到 {py_home}，"
+        "或设 BUILD_PY_HOME；例如 uv venv --seed -p 3.11 <py_home>/3.11）")
+
+
+def _run(exe: Path, args: list[str], cwd: Path | None = None,
+         env_extra: dict | None = None) -> None:
+    env = os.environ.copy()
+    if env_extra:
+        env.update(env_extra)
+    r = subprocess.run([str(exe), *args], cwd=str(cwd) if cwd else None,
+                       capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        raise RuntimeError(
+            f"命令失败：{exe.name} {' '.join(args[:4])}…\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+
+
+def _stage(repo: Path, stage: Path, *, kind: str, wheel_tag: str | None = None) -> None:
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    shutil.copytree(repo / "src" / "tdxlocal", stage / "src" / "tdxlocal")
+    for meta in ("README.md", "LICENSE", "LICENSE-core", "NOTICE"):
+        if (repo / meta).is_file():
+            shutil.copy2(repo / meta, stage / meta)
+    (stage / "pyproject.toml").write_text(
+        lib.render_pyproject(repo, kind=kind), encoding="utf-8")
+    if wheel_tag:
+        # wheel 文件名/标签随目标 CPython 小版本（cp39..cp313），pip 才会按版本选轮：
+        # core .pyc 只被同小版本解释器加载；Requires-Python 也只在 >=3.9 笼统挡。
+        (stage / "setup.cfg").write_text(
+            "[bdist_wheel]\npython_tag = " + wheel_tag + "\n", encoding="utf-8")
+
+
+def target_tag(py_exe: Path) -> str:
+    """目标解释器的 wheel tag：cp39 / cp310 … cp313（CPython 小版本）。"""
+    r = subprocess.run([str(py_exe), "-c",
+                        "import sys; print(f'cp{sys.version_info[0]}{sys.version_info[1]}')"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"取目标解释器版本失败：{r.stderr[-300:]}"
+    return r.stdout.strip()
+
+
+def build_wheel(repo: Path, out_dir: Path, *, py_exe: Path, core_src: Path) -> Path:
+    """用指定解释器构建一份 wheel：stage SDK → stage core（剥 docstring）→ 编译 → 装包。"""
+    assert core_src is not None
+    tag = target_tag(py_exe)
+    stage = repo / "build_pyc" / f"stage_wheel_{tag}"
+    _stage(repo, stage, kind="wheel", wheel_tag=tag)
+    core_dst = stage / "src" / "tdxlocal_core"
+    core_dst.mkdir(parents=True)
+    mods = lib.list_core_modules(core_src)
+    for py in sorted(core_src.glob("*.py")):
+        lib.strip_docstrings(py, core_dst / py.name)
+    rel = core_dst.relative_to(stage).as_posix()
+    # 以 stage 为 cwd、相对路径编译 → .pyc 的 co_filename 记相对路径（不泄漏机器路径）
+    _run(py_exe, ["-m", "compileall", "-q", "-f", rel], cwd=stage)
+    pycache = core_dst / "__pycache__"
+    assert pycache.is_dir(), "core 编译失败：无 __pycache__"
+    for p in core_dst.rglob("*.py"):
+        p.unlink()
+    for p in pycache.glob("*.pyc"):
+        stem = p.name.split(".")[0]
+        p.replace(core_dst / (stem + ".pyc"))
+    pycache.rmdir()
+    data_src = repo / "src" / "tdxlocal_core" / "data"
+    if data_src.is_dir():
+        (core_dst / "data").mkdir(parents=True, exist_ok=True)
+        for j in data_src.glob("*.json"):
+            shutil.copy2(j, core_dst / "data" / j.name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # 用目标解释器自己的 pip wheel（--no-build-isolation：stage pyproject 已声明 build-system）
+    _run(py_exe, ["-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
+                  "-w", str(out_dir), "."], cwd=stage)
+    whl = out_dir / f"tdxlocal-{lib.read_version(repo)}-{tag}-none-any.whl"
+    if not whl.is_file():
+        got = sorted(p.name for p in out_dir.glob("tdxlocal-*.whl"))
+        raise AssertionError(f"wheel 未产出：期望 {whl.name}，实得 {got}")
+    shutil.rmtree(stage, ignore_errors=True)
+    return whl
+
+
+def build_sdist(repo: Path, out_dir: Path, *, py_exe: Path) -> Path:
+    stage = repo / "build_pyc" / "stage_sdist"
+    _stage(repo, stage, kind="sdist")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _run(py_exe, ["-c", (
+        "from setuptools import build_meta; "
+        f"print(build_meta.build_sdist(r'{out_dir}'))")], cwd=stage)
+    name = f"tdxlocal-{lib.read_version(repo)}.tar.gz"
+    sdist = out_dir / name
+    assert sdist.is_file(), f"sdist 未产出：{sdist}"
+    shutil.rmtree(stage, ignore_errors=True)
     return sdist
 
 
-def verify(wheel: Path, sdk_pkg: Path) -> dict:
-    """核验 wheel 清单：CORE 只许 .pyc，SDK 必须有 .py 源码。"""
-    with zipfile.ZipFile(wheel) as z:
-        names = z.namelist()
-    core_py = [n for n in names if n.startswith("tdxlocal_core/")
-               and n.endswith(".py")]
-    core_pyc = [n for n in names if n.startswith("tdxlocal_core/")
-                and n.endswith(".pyc")]
-    sdk_py = [n for n in names if n.startswith("tdxlocal/")
-              and n.endswith(".py")]
-    # B4 核验：.pyc 不得含 docstring 残留（抽 __doc__ 指针是否为 null/空）
-    report = {
-        "wheel": wheel.name,
-        "core_py_count": len(core_py),
-        "core_pyc_count": len(core_pyc),
-        "sdk_py_count": len(sdk_py),
-        "sdk_expected": len(list(sdk_pkg.glob("*.py"))),
-        "ok": (not core_py and core_pyc
-               and len(sdk_py) >= len(list(sdk_pkg.glob("*.py")))),
-    }
-    return report
+def smoke_install(py_exe: Path, wheel: Path, *, expect_core: bool) -> dict:
+    """在一次性 venv 里安装 wheel 并冷导入；expect_core 时真调一次 pro.daily 接口。"""
+    venv = wheel.parent.parent / f"smoke_{py_exe.parent.name}_{wheel.stem}"
+    if venv.exists():
+        shutil.rmtree(venv)
+    _run(py_exe, ["-m", "venv", str(venv)])
+    vpy = venv / "Scripts" / "python.exe"
+    _run(vpy, ["-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+               "--no-deps", str(wheel)])
+    code = (
+        "import sys, tdxlocal; print('version', tdxlocal.__version__); "
+        "from tdxlocal.pro import pro; "
+        "rows = pro.daily(ts_code='688017.SH', start_date='20261224', end_date='20261224'); "
+        "assert rows and float(rows[0]['close']) == 333.6, rows; "
+        "print('SMOKE OK', sys.version_info[:2], rows[0]['trade_date'], rows[0]['close'])"
+    ) if expect_core else (
+        "import sys, tdxlocal; print('version', tdxlocal.__version__); "
+        "print('SMOKE OK (SDK-only)', sys.version_info[:2])")
+    env = {k: v for k, v in {
+        "TDXLOCAL_TDX_DIR": os.environ.get("TDXLOCAL_TDX_DIR", ""),
+        "TDXHOME": os.environ.get("TDXHOME", r"D:\ProgramFiles\tdx")}.items() if v}
+    r = subprocess.run([str(vpy), "-c", code], capture_output=True, text=True,
+                       env={**os.environ, **env})
+    shutil.rmtree(venv, ignore_errors=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"安装冒烟失败（{py_exe.parent.name}）：\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+    return {"python": str(py_exe), "stdout": r.stdout.strip()}
 
 
-def main() -> int:
+def verify_wheel_unit(whl: Path, *, expect_core: bool, core_src: Path | None,
+                      sdist: Path | None, pyc_count: int | None = None) -> dict:
+    """当前解释器跑着的构建校验（字节码版本必须与当前解释器一致）。"""
+    return lib.verify_artifacts(
+        whl, sdist, expect_core=expect_core,
+        expected_pyc=(pyc_count if pyc_count is not None
+                      else (len(lib.list_core_modules(core_src)) if core_src else None)))
+
+
+def _targets(args_targets: str | None) -> list[str]:
+    raw = (args_targets or os.environ.get("PY_TARGETS", "")).strip()
+    if raw:
+        return [t.strip() for t in raw.split(",") if t.strip()]
+    return list(lib.TARGET_VERSIONS)
+
+
+def _dist_paths(repo: Path, ver: str) -> tuple[Path, Path]:
+    """目标版本的 wheel 与 sdist 路径（同一目录，文件名按 tag 区分）。"""
+    d = repo / "build_pyc" / "stage_dist"
+    version = lib.read_version(repo)
+    tag = "cp" + ver.replace(".", "")
+    return d / f"tdxlocal-{version}-{tag}-none-any.whl", d / f"tdxlocal-{version}.tar.gz"
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    args = ap.parse_args()
-    wheels = sorted(DIST.glob("tdxlocal-*.whl")) if DIST.is_dir() else []
+    ap.add_argument("--targets", default=None)
+    ap.add_argument("--no-smoke", action="store_true")
+    ap.add_argument("--py-home", default=None)
+    args = ap.parse_args(argv)
+    py_home = Path(args.py_home) if args.py_home else DEFAULT_PY_HOME
+    targets = _targets(args.targets)
     if args.check:
-        if not wheels:
-            print("no wheel in dist/")
-            return 1
-        print(json.dumps(verify(wheels[-1], ROOT / "src" / "tdxlocal"),
-                         ensure_ascii=False, indent=1))
-        return 0
-    if DIST.exists():
-        shutil.rmtree(DIST)
-    w = build_wheel(DIST)
-    s = build_sdist(DIST)
-    rep = verify(w, ROOT / "src" / "tdxlocal")
-    print(json.dumps({"wheel": w.name, "sdist_sdk_pkg": s.name,
-                      **rep}, ensure_ascii=False, indent=1))
-    return 0 if rep["ok"] else 1
+        return check_all(ROOT, targets, py_home)
+    core_src = _core_src_dir()
+    mods = lib.list_core_modules(core_src)
+    # 构建前断言：core 模块数与源码树约定一致，防传错目录出「2 个 pyc 的废 wheel」
+    assert len(mods) >= 1, "core 源码为空"
+    print(f"core 源码 {len(mods)} 个模块：{core_src}")
+    out_root = ROOT / "build_pyc" / "stage_dist"
+    if out_root.exists():
+        shutil.rmtree(out_root)
+    out_root.mkdir(parents=True)
+    results = []
+    sdist = None
+    for ver in targets:
+        py_exe = _py_exe(ver, py_home)
+        w = build_wheel(ROOT, out_root, py_exe=py_exe, core_src=core_src)
+        if sdist is None:
+            sdist = build_sdist(ROOT, out_root, py_exe=py_exe)
+        rep = _verify_for_target(w, sdist, ver=ver, py_exe=py_exe, core_count=len(mods))
+        results.append({"target": ver, **rep})
+        print(f"[{ver}] {json.dumps({k: rep[k] for k in ('ok','core_pyc_count','sdk_py_count','docstring_survivors','abs_path_pyc','magic_mismatch','target_magic','problems') if k in rep}, ensure_ascii=False)}")
+        if not rep["ok"]:
+            continue
+        if not args.no_smoke:
+            try:
+                sm = smoke_install(py_exe, w, expect_core=True)
+                print(f"[{ver}] {sm['stdout'].splitlines()[-1]}")
+                last = sm["stdout"].splitlines()[-1]
+                if not last.startswith("SMOKE OK"):
+                    results[-1]["ok"] = False
+                    results[-1]["problems"] = [*rep["problems"],
+                                               f"冒烟无 SMOKE OK 标记：{last}"]
+            except Exception as e:              # noqa: BLE001
+                results[-1]["ok"] = False
+                results[-1]["problems"] = [*rep["problems"], str(e)]
+                print(f"[{ver}] SMOKE FAIL: {str(e)[:600]}")
+    ok = all(r["ok"] for r in results)
+    print(json.dumps({"targets": targets, "ok": ok,
+                      "core_modules": len(mods),
+                      "results": [{k: r.get(k) for k in ("target", "ok", "core_pyc_count", "sdk_py_count", "target_magic")} for r in results]},
+                     ensure_ascii=False, indent=1))
+    return 0 if ok else 1
+
+
+def check_all(repo: Path, targets: list[str], py_home: Path) -> int:
+    """只读核验：逐目标版本检查 wheel+sdist 清单。"""
+    results = []
+    ok = True
+    for ver in targets:
+        whl, sd = _dist_paths(repo, ver)
+        if not whl.is_file() or not sd.is_file():
+            print(f"[{ver}] 缺产物：{whl} / {sd}")
+            ok = False
+            continue
+        rep = lib.verify_artifacts(whl, sd, expect_core=True,
+                                   allow_foreign_magic=True,
+                                   wheel_tag="cp" + ver.replace(".", ""))
+        # 与目标版本解释器的字节码魔术数比对（有该解释器时；无则只报读回值）
+        py_exe = None
+        for cand in (py_home / ver / "Scripts" / "python.exe",
+                     py_home / ver / "python.exe"):
+            if cand.is_file():
+                py_exe = cand
+                break
+        if py_exe is not None:
+            with zipfile.ZipFile(whl) as z:
+                magics = {z.read(n)[:4] for n in z.namelist()
+                          if n.startswith("tdxlocal_core/") and n.endswith(".pyc")}
+            r = subprocess.run([str(py_exe), "-c",
+                                "import importlib.util; print(importlib.util.MAGIC_NUMBER.hex())"],
+                               capture_output=True, text=True)
+            want = r.stdout.strip()
+            rep["expected_magic"] = want
+            got = {m.hex() for m in magics}
+            rep["pyc_magic"] = sorted(got)
+            if got != {want}:
+                rep["problems"].append(f"字节码版本不匹配：wheel {sorted(got)} vs {ver} 期望 {want}")
+                rep["ok"] = False
+        results.append({"target": ver, **rep})
+        print(f"[{ver}] ok={rep['ok']} core_pyc={rep.get('core_pyc_count')} "
+              f"sdk_py={rep.get('sdk_py_count')} magic={rep.get('pyc_magic')} "
+              f"problems={rep['problems'][:3]}")
+        ok = ok and rep["ok"]
+    print(json.dumps({"check": True, "ok": ok, "targets": targets}, ensure_ascii=False))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

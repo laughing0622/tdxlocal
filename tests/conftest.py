@@ -31,13 +31,35 @@ if str(SRC) not in sys.path:
 # （remove + append），否则遮蔽真包。
 _CORE_ENV = os.environ.get("CORE_SRC_DIR", "").strip()
 if not (SRC / "tdxlocal_core" / "__init__.py").is_file():
-    # CORE_SRC_DIR 指向以 tdxlocal_core 为目录名的源码树；注入其【父目录】
-    # （包名=目录名，import 机制在父目录下找 tdxlocal_core/）。
-    if _CORE_ENV and Path(_CORE_ENV, "__init__.py").is_file():
-        _core_parent = str(Path(_CORE_ENV).parent)
+    _core_dir = None
+    if _CORE_ENV and (Path(_CORE_ENV) / "__init__.py").is_file():
+        # 构建脚本同款：CORE_SRC_DIR 直接指向含 __init__.py 的 core 源码目录
+        _core_dir = Path(_CORE_ENV)
+    elif _CORE_ENV and (Path(_CORE_ENV) / "tdxlocal_core" / "__init__.py").is_file():
+        # 旧布局：指向「含 tdxlocal_core/ 的父目录」
+        _core_dir = Path(_CORE_ENV) / "tdxlocal_core"
+    if _core_dir is not None:
+        if _core_dir.name == "tdxlocal_core":
+            _core_parent = str(_core_dir.parent)
+        else:
+            # 目录名不是包名（如 tdxlocal_core_src）：在临时目录建一个名为
+            # tdxlocal_core 的副本；同时挂 sys.path 与 PYTHONPATH（子进程也要能导入）。
+            import atexit
+            import shutil
+            import tempfile
+            _tmp = Path(tempfile.mkdtemp(prefix="tdxlocal_core_pkg_"))
+            shutil.copytree(
+                _core_dir, _tmp / "tdxlocal_core",
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            atexit.register(shutil.rmtree, _tmp, True)
+            _core_parent = str(_tmp)
         if _core_parent not in sys.path:
             sys.path.insert(0, _core_parent)
-    if SRC in sys.path:
+        _pp = os.environ.get("PYTHONPATH", "")
+        if _core_parent not in _pp.split(os.pathsep):
+            os.environ["PYTHONPATH"] = (
+                _core_parent + (os.pathsep + _pp if _pp else ""))
+    if str(SRC) in sys.path:
         sys.path.remove(str(SRC))
         sys.path.append(str(SRC))
 

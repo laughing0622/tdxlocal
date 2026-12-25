@@ -20,9 +20,21 @@ from pathlib import Path
 
 import pytest
 
-from tdxlocal_core import binary
 from tdxlocal import units, volume
 from tdxlocal.api import TDXClient
+
+# 公开仓（GitHub）只含 SDK 源码，CORE 实现不随仓分发：本文件里要动 CORE 的用例
+# （二进制解析、分钟线、严格模式）在无 core 环境整体 skip；字节 sha256 锁定与
+# 价格倍率映射只依赖 SDK，照样跑。
+try:
+    from tdxlocal_core import binary
+    _HAS_CORE = True
+except Exception:                                # noqa: BLE001
+    binary = None                                # type: ignore[assignment]
+    _HAS_CORE = False
+
+needs_core = pytest.mark.skipif(
+    not _HAS_CORE, reason="公开仓仅含 SDK：CORE 实现随 wheel 分发，装 wheel 后此组转绿")
 
 FIX = Path(__file__).resolve().parent / "fixtures"
 MINI = FIX / "mini_vipdoc"
@@ -47,6 +59,7 @@ def test_fixture_bytes_unchanged(rel, expected):
 
 
 # ── 2. 三档价格倍率 + 成交量换算 ────────────────────────────────
+@needs_core
 @pytest.mark.parametrize("code,market", [
     ("600000", "sh"), ("113066", "sh"), ("510300", "sh"), ("430047", "bj"),
 ])
@@ -72,6 +85,7 @@ def test_convert_day_matches_expectations(code, market):
         assert conv.volume == exp["volume"]
 
 
+@needs_core
 def test_cb_volume_hand_to_piece():
     """转债原始单位是「手」，本项目输出「张」= 原始 ×10（不是 ×1、不是 ×0.01）。"""
     raws = binary.read_day_file(_day_path("113066", "sh"))
@@ -81,6 +95,7 @@ def test_cb_volume_hand_to_piece():
 
 
 # ── 3. 逐行成交量单位切换（F-001）────────────────────────────────
+@needs_core
 def test_implied_volume_immune_to_unit_switch():
     """同一个文件内「股 ↔ 手」切换：amount/price 反解必须逐行正确。"""
     case = EXP["expectations"]["sh600000"]
@@ -97,6 +112,7 @@ def test_implied_volume_immune_to_unit_switch():
     assert dict((d, f) for d, f in got)[20260106] == 100.0
 
 
+@needs_core
 def test_detect_unit_switch_reports_all_amount_implied_rows():
     raws = binary.read_day_file(_day_path("600000", "sh"))
     div = units.price_divisor(units.AssetClass.STOCK)
@@ -107,6 +123,7 @@ def test_detect_unit_switch_reports_all_amount_implied_rows():
 
 
 # ── 4. 分钟线：压缩日期 + 价格已是元 ────────────────────────────
+@needs_core
 def test_minute_compressed_date_and_real_price():
     case = EXP["expectations"]["minute_sh600000"]
     p = MINI / "vipdoc" / "sh" / "minline" / "sh600000.lc1"
@@ -121,6 +138,7 @@ def test_minute_compressed_date_and_real_price():
 
 
 # ── 5. 损坏输入必须报错 ──────────────────────────────────────────
+@needs_core
 def test_corrupt_tail_strict_raises_and_lax_truncates():
     case = EXP["expectations"]["corrupt_sh600001_tail3"]
     bad = FIX / "corrupt" / "sh600001_tail3.day"
@@ -132,6 +150,7 @@ def test_corrupt_tail_strict_raises_and_lax_truncates():
 
 
 # ── 6. 端到端：目录结构 → bars（不碰真实 vipdoc）─────────────────
+@needs_core
 def test_end_to_end_daily_bars_from_fixture_vipdoc():
     client = TDXClient(install=MINI)
     bars = client.bars("600000.SH", count=10)
@@ -144,6 +163,7 @@ def test_end_to_end_daily_bars_from_fixture_vipdoc():
     assert client.bars("999999.SH", count=1) == []
 
 
+@needs_core
 def test_end_to_end_minute_bars_from_fixture_vipdoc():
     client = TDXClient(install=MINI)
     bars = client.bars("600000.SH", period="1m", count=10)

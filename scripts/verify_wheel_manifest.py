@@ -1,56 +1,51 @@
 # -*- coding: utf-8 -*-
-"""verify_wheel_manifest.py — CI 产物清单断言（B2 加固步）。
+"""verify_wheel_manifest.py — 产物清单断言（CI 与本地共用）。
 
-对 dist/ 下的 wheel 断言：
-1. ``tdxlocal_core/`` 无 ``.py`` 源码（发版 wheel）/ 全部缺席（CI SDK wheel）；
-2. SDK 树 .py 数量完整；
-3. 若存在 core .pyc，抽验 ``__doc__`` 为空（B4 docstring 剥离生效）。
+用法：python scripts/verify_wheel_manifest.py dist/ [--expect-core N]
+
+对 dist/ 下的 wheel（取最新一份）用 build_lib.verify_artifacts 判定：
+- core .py 源码 0 泄漏；
+- SDK .py 数量与源码树一致；
+- 若带 core（发版 wheel）：core .pyc 数量 == 期望（--expect-core，或文件里的
+  名单非空）、字节码版本与当前解释器一致、co_filename 无绝对路径、
+  模块/类/函数 docstring 已剥净；与 wheel 同目录若有 sdist 则 sdist 0 core 源码；
+- METADATA 的 extras / 依赖声明 / Version 与仓库一致。
 """
 from __future__ import annotations
 
-import importlib.util
-import marshal
+import argparse
+import json
 import sys
-import zipfile
 from pathlib import Path
 
-DIST = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_lib as lib  # noqa: E402
 
 
-def pyc_has_doc(data: bytes) -> bool:
-    """粗验 .pyc 顶层 docstring 是否为空（读 marshal 头后的 code object）。"""
-    try:
-        code = marshal.loads(data[16:])
-    except Exception:
-        return True                      # 解不动按有嫌疑处理
-    return bool(code.co_consts and isinstance(code.co_consts[0], str)
-                and code.co_consts[0])
-
-
-def main() -> int:
-    wheels = sorted(DIST.glob("tdxlocal-*.whl"))
-    assert wheels, "dist/ 无 wheel"
-    wheel = wheels[-1]
-    with zipfile.ZipFile(wheel) as z:
-        names = z.namelist()
-    core_py = [n for n in names if n.startswith("tdxlocal_core/")
-               and n.endswith(".py")]
-    core_pyc = [n for n in names if n.startswith("tdxlocal_core/")
-                and n.endswith(".pyc")]
-    sdk_py = [n for n in names if n.startswith("tdxlocal/")
-              and n.endswith(".py")]
-    assert not core_py, f"core 源码泄漏进 wheel：{core_py[:5]}"
-    assert len(sdk_py) >= 13, f"SDK .py 数量异常：{len(sdk_py)}"
-    # B4：发版 wheel（带 core .pyc）时抽验 docstring 剥离
-    doc_fail: list[str] = []
-    if core_pyc:
-        with zipfile.ZipFile(wheel) as z:
-            for n in core_pyc:
-                if pyc_has_doc(z.read(n)):
-                    doc_fail.append(n)
-    assert not doc_fail, f"core .pyc 仍带 docstring：{doc_fail[:5]}"
-    print(f"MANIFEST OK: {wheel.name} core_py=0 core_pyc={len(core_pyc)} "
-          f"sdk_py={len(sdk_py)} docstring_stripped={bool(core_pyc)}")
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dist", nargs="?", default="dist")
+    ap.add_argument("--expect-core", type=int, default=None,
+                    help="期望的 core .pyc 数量（发版 wheel 常用 31）")
+    ap.add_argument("--sdk-only", action="store_true",
+                    help="CI SDK-only wheel（无 core）")
+    args = ap.parse_args(argv)
+    dist = Path(args.dist)
+    wheels = sorted(dist.glob("tdxlocal-*.whl"))
+    assert wheels, f"{dist} 下无 wheel"
+    whl = wheels[-1]
+    sdists = sorted(dist.glob("tdxlocal-*.tar.gz"))
+    sdist = sdists[-1] if sdists else None
+    rep = lib.verify_artifacts(
+        whl, sdist, expect_core=not args.sdk_only,
+        expected_pyc=args.expect_core)
+    print(json.dumps({k: rep[k] for k in rep if k != "problems"}, ensure_ascii=False))
+    if not rep["ok"]:
+        for p in rep["problems"]:
+            print("PROBLEM:", p)
+        return 1
+    print(f"MANIFEST OK: {whl.name} core_py=0 core_pyc={rep.get('core_pyc_count', 0)} "
+          f"sdk_py={rep['sdk_py_count']} docstring_stripped={not rep.get('docstring_survivors')}")
     return 0
 
 

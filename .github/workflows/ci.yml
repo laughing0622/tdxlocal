@@ -5,9 +5,10 @@ on:
     branches: [main]
   pull_request:
 
-# 锁定构建依赖（B2/B8：上界锁 minor，防 breaking 依赖突袭 CI）
+# 锁定构建/测试依赖（上界锁 minor，防 breaking 依赖突袭 CI）
 env:
   PIP_VERSION: "25.1.1"
+  SETUPTOOLS_VERSION: "setuptools>=77,<81"
   PANDAS_VERSION: "pandas>=1.5,<3.0"
   NUMPY_VERSION: "numpy>=1.24,<3.0"
   REQUESTS_VERSION: "requests>=2.28,<3.0"
@@ -24,7 +25,7 @@ jobs:
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
         track: ["notdx", "fulldx"]
         exclude:
-          # 通达信客户端 GitHub runner 装不了，fulldx 轨只做源码级冒烟
+          # 通达信客户端 GitHub runner 装不了，fulldx 轨只做无客户端冒烟
           - track: fulldx
             python-version: "3.9"
           - track: fulldx
@@ -41,9 +42,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Pin pip version
+      - name: Pin pip + setuptools
         run: |
-          python -m pip install --upgrade "pip==$env:PIP_VERSION"
+          python -m pip install --upgrade "pip==$env:PIP_VERSION" "$env:SETUPTOOLS_VERSION"
           python -m pip --version
 
       - name: Install package + pinned test deps
@@ -54,21 +55,16 @@ jobs:
       - name: Packaging boundary guards (AST / -S cold import / lazy facade)
         run: python -m pytest tests/test_packaging.py -q
 
-      - name: Golden fixtures (synthetic bytes, no TDX needed)
+      - name: Golden fixtures (synthetic bytes; skipped when no core is present)
         run: python -m pytest tests/test_golden_fixtures.py -q
 
-      - name: Full suite without TDX client
-        if: matrix.track == 'notdx'
+      - name: Full public suite (no TDX client; core-dependent cases skip)
         env:
           TDXLOCAL_FORCE_NO_VIPDOC: "1"
         run: python -m pytest tests -q -p no:cacheprovider
 
-      - name: Full suite (local TDX fixtures only; live-net tests skip)
-        if: matrix.track == 'fulldx'
-        run: python -m pytest tests -q -p no:cacheprovider
-
   build:
-    name: wheel build + manifest verification
+    name: SDK-only wheel build + manifest verification
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -77,18 +73,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Pin pip version
+      - name: Pin pip + setuptools
         run: |
-          python -m pip install --upgrade "pip==$env:PIP_VERSION"
+          python -m pip install --upgrade "pip==$env:PIP_VERSION" "$env:SETUPTOOLS_VERSION"
 
-      - name: Build wheel (.pyc-only, docstring-stripped core)
-        # CI 内不携带 core 源码（本仓只含 SDK）：build 脚本在无 CORE_SRC_DIR 时
-        # 跳过 core 编译，产出 SDK-only wheel —— CI 只验证流程与清单断言逻辑。
-        # 正式发版 wheel 由维护者在本地（有 core 构建源）构建后上传。
-        run: python scripts/build_wheel_pyc_ci.py
+      - name: Build SDK-only wheel (no core source in CI)
+        # CI 不携带 core 源码：此步只验证「构建流程 + 清单断言逻辑」。
+        # 正式发版 wheel 由维护者在本地用 build_wheel_pyc.py 按 3.9–3.13
+        # 五个解释器各构建一份（.pyc 跨小版本不兼容），见 docs/RELEASE.md。
+        run: python scripts/build_wheel_pyc_ci.py --out dist
 
-      - name: Verify wheel manifest (no core .py, docstring stripped)
-        run: python scripts/verify_wheel_manifest.py dist/
+      - name: Verify wheel manifest (SDK-only)
+        run: python scripts/verify_wheel_manifest.py dist/ --sdk-only
 
       - name: Install built wheel in clean venv and smoke
         shell: pwsh
@@ -97,4 +93,5 @@ jobs:
           venv-smoke\Scripts\python -m pip install --upgrade "pip==$env:PIP_VERSION"
           $whl = Get-ChildItem dist\tdxlocal-*.whl | Select-Object -First 1
           venv-smoke\Scripts\python -m pip install $whl.FullName
-          venv-smoke\Scripts\python -c "import tdxlocal; print('wheel smoke OK')"
+          venv-smoke\Scripts\python -c "import tdxlocal; print('wheel smoke OK', tdxlocal.__version__)"
+          venv-smoke\Scripts\python -c "from tdxlocal.pro import pro; print('SDK cold import OK')"
