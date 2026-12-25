@@ -11,7 +11,7 @@
 ## 提 Issue 之前
 
 1. **先搜现有 issue**（含 closed），避免重复。
-2. 用最新 wheel（`pip install -U tdxlocal`）复现。
+2. 用最新 wheel（`pip install -U py-tdxlocal`）复现。
 3. 按模板填环境：Python 版本、操作系统、是否装有通达信客户端（`TDXHOME`）。
 
 ## Issue 分类

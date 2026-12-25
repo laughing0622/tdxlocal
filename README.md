@@ -130,7 +130,7 @@ r.names()                                     # 55,053 代码→名称全量
 
 - **发布形态**：本仓（GitHub）只含 SDK 源码；CORE 实现源码不随仓分发，
   仅以编译产物（.pyc，发版时剥 docstring）随 PyPI wheel 分发，不发 sdist。
-  从 GitHub 源码装的人拿到 SDK-only + 自解释报错（提示 `pip install tdxlocal`）。
+  从 GitHub 源码装的人拿到 SDK-only + 自解释报错（提示 `pip install py-tdxlocal`）。
 - **冷导入纪律**：`import tdxlocal.pro` 零副作用、不触 core、不触 pandas
   （`python -S` 断言）；首次调用接口才加载 core。
 - **边界守卫**：AST 测试扫描 SDK 树，禁止绕过门面直连 CORE 模块；
