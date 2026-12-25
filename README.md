@@ -4,7 +4,7 @@
 行情协议客户端 + tushare 兼容门面。离线零第三方依赖。
 
 <p>
-<a href="https://github.com/laughing0622/tdxlocal/actions"><img alt="CI" src="https://img.shields.io/badge/CI-github%20actions-blue"></a>
+<a href="https://github.com/laughing0622/tdxlocal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/laughing0622/tdxlocal/actions/workflows/ci.yml/badge.svg"></a>
 <a href="LICENSE"><img alt="License: MIT (SDK)" src="https://img.shields.io/badge/license-MIT%20(SDK)--blue"></a>
 <a href="LICENSE-core"><img alt="Core: proprietary" src="https://img.shields.io/badge/core-proprietary%20(free%20to%20use)-orange"></a>
 <img alt="Python" src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue">
@@ -94,7 +94,7 @@ r.names()                                     # 55,053 代码→名称全量
 | 解密性能 | 同数据 6.8 秒（上游 30.8 秒，4.5×），纯标准库 | docs/FINDINGS.md F-011 |
 | 交易日历 | 与 tushare `trade_cal` 5/5 零差集 | docs/UNIFIED_API.md |
 | 换手率锚点 | 000001.SZ @ 2026-11-06 = 0.8453% 逐位一致 | tests/test_breadth_tdx_iface.py |
-| 测试规模 | 562 passed / 8 skipped（有通达信）；474 passed / 96 skipped（无通达信，`TDXLOCAL_FORCE_NO_VIPDOC=1`） | 双档实测（CI 为无通达信档） |
+| 测试规模 | 有 core：66 passed / 43 skipped（无通达信档，`TDXLOCAL_FORCE_NO_VIPDOC=1`）；无 core：43 passed / 44 skipped（golden 跳过） | 公开仓实测（CI 为无通达信档） |
 | 黄金样本 | 合成字节 fixtures，任何人 clone 可重放（sha256 锁定） | tests/test_golden_fixtures.py |
 | 接口审计 | 256 个公开接口逐个实测归类 | docs/DATA_INTERFACE_AUDIT.md |
 
