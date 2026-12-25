@@ -44,7 +44,7 @@
 
 ## 四、遗留（发布前人工拍板，不变项）
 
-1. `laughing0622` 占位（pyproject/README/CONTRIBUTING）→ 等账号拍板。
+1. `laughing0622` 账号已拍板并写入 pyproject/README/CONTRIBUTING（2026-12-25）。
 2. PyPI 正式发版：在 3.9–3.13 各环境本地跑 `build_wheel_pyc.py`（.pyc 跨版本不兼容；当前产物 cp313）。
 3. GitHub secrets / OIDC trusted publishing 未配（CI 无自动 publish 步，投毒链无落点）。
 4. 对抗检视 B3/B5-B8（文档降密分级、LICENSE-core 衍生判定示例、SERVER_MUTATION 自救手册、数据转售禁令、RateLimiter 文档）为建议级，未在本轮清单，留待发布后迭代。
